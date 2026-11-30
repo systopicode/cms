@@ -16,6 +16,8 @@ use Systopic\Cms\Queries\SettingTree\SettingTree;
  */
 class Panel extends SettingsPanel {
 
+	use \Systopic\Cms\Settings\Files\AdminWrites;
+
 	public $icon = 'cmsIcon cmsIcon-duotone cmsIcon-files';
 
 	/**
@@ -69,6 +71,23 @@ class Panel extends SettingsPanel {
 			'delete' => 'Delete this setting, its fields and all values saved on pages?',
 			'preview' => 'Preview in Pages',
 		];
+	}
+
+	/**
+	 * What the settings file has to say: the last reconcile, names asked for
+	 * without a declaration (Settings\Files\Note). NULL: nothing.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public ?array $fileNote {
+		get {
+			try {
+				return \Systopic\Cms\Settings\Files\Note::forTree($this->scope, $this->nodeType);
+			} catch (\Throwable $error) {
+				error_log('[settings-files] note: ' . $error->getMessage());
+				return NULL;
+			}
+		}
 	}
 
 	/** The declaration on screen — NULL at the root. */

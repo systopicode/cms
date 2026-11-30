@@ -211,3 +211,66 @@ body.settingDragging .cms .pageSettings tr.settingGroup.is-expanded:hover:not(.d
 .cms.pageSettingDialog .settingChildren .tableScroll.stacked.is-foldable > table > tbody > tr.is-open > td[data-label]:not(:empty) {
     display:block;
 }
+
+/* The note of the settings file (config/settings/*.json): what the last
+   reconcile did, which names the code asked for without a declaration. */
+.settingFileNote{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    border-left: 3px solid var(--cmsMainColor);
+}
+
+.settingFileNote.is-error{
+    border-left-color: var(--cmsError);
+}
+
+.settingFileNote > header{
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+
+.settingFileNote > header > i{
+    margin-top: 0.15rem;
+    color: var(--cmsMainColor);
+}
+
+.settingFileNote.is-error > header > i,
+.settingFileNote .settingFileNoteError{
+    color: var(--cmsError);
+}
+
+.settingFileNoteTitle{
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.settingFileNoteTitle h2{
+    margin: 0;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+.settingFileNote small{
+    color: var(--cmsMuted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.settingFileNote :is(ul, p){
+    margin: 0;
+}
+
+.settingFileNote ul{
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-left: 1.1rem;
+    overflow-wrap: anywhere;
+}

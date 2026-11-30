@@ -7,6 +7,7 @@ namespace Systopic\Cms\Media;
 use Systopic\Cms\Queries\SettingTree\Definition;
 use Systopic\Cms\Queries\SettingTree\SettingTree;
 use Systopic\Cms\Queries\SettingValues\SettingValues;
+use Systopic\Cms\Settings\Files\UnknownNames;
 use Systopic\Cms\Tables\Pages\Page;
 use Systopic\Db\Scope;
 use Systopic\System\Tables\Medias\Media;
@@ -133,6 +134,10 @@ final class Gallery
                 }
                 return $out;
             }
+        }
+        // Not in this group may be meant; not declared at all is noted (DEV).
+        if (SettingTree::byName($this->scope, $name, SettingTree::MEDIA) === null) {
+            UnknownNames::note($this->scope, SettingTree::MEDIA, $name);
         }
         return [];
     }

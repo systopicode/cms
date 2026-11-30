@@ -13,6 +13,8 @@ use Systopic\Cms\Queries\SettingTree\SettingTree;
  */
 class Panel extends PanelNode {
 
+	use \Systopic\Cms\Settings\Files\AdminWrites;
+
 	public bool $inNavi = false;
 
     public function onLoadThisClass(): void

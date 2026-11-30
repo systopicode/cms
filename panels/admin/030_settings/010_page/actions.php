@@ -15,6 +15,11 @@ switch ($this->action) {
         $this->updateView('main');
         break;
 
+    case 'dismissFileNote':
+        \Systopic\Cms\Settings\Files\Note::dismiss($this->scope, $this->nodeType);
+        $this->updateView('main');
+        break;
+
     case 'placeSetting':
         $item = SettingTree::byNodeId($this->scope, (int) \http::dragdata('id'), $this->nodeType);
         $target = SettingTree::byNodeId($this->scope, (int) \http::dataset('id'), $this->nodeType);

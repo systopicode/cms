@@ -62,15 +62,28 @@ final class TemplateEditor
             $scope->save($row);
             $definition = SettingTree::byNodeId($scope, (int) $row->node->id, $nodeType);
             if ($parent?->type !== 'select' && in_array($row->type, ['input', 'checkbox'], true)) {
-                $value = Operator::create($definition, []);
-                $value->type = 'input';
-                $value->name = $row->type === 'checkbox' ? 'true' : 'value';
-                $value->label = $label;
-                $value->datatype = $row->datatype;
-                $scope->save($value);
+                self::valueChild($scope, $definition);
             }
             return SettingTree::byNodeId($scope, (int) $row->node->id, $nodeType);
         });
+    }
+
+    /**
+     * The invisible child a field stores its values on: `value` below an
+     * input, `true` below a checkbox, of the field's datatype. It is read by
+     * position only (`options[0]`), never by its name.
+     *
+     * Also used by the settings files (`Settings\Files\Apply`), which create
+     * fields without this editor's naming and checks.
+     */
+    public static function valueChild(Scope $scope, Definition $field): void
+    {
+        $value = Operator::create($field, []);
+        $value->type = 'input';
+        $value->name = $field->type === 'checkbox' ? 'true' : 'value';
+        $value->label = $field->setting->label;
+        $value->datatype = $field->setting->datatype;
+        $scope->save($value);
     }
 
     /** Move a complete field/group, preserving IDs, options and saved page values. */

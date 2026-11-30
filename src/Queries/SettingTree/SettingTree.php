@@ -11,6 +11,7 @@ use Systopic\System\Tables\Nodes\Model as Node;
 use Systopic\System\Tables\Nodes\Operator as NodeOperator;
 use Systopic\System\Tables\Junctions\Model as NodeJunction;
 use Systopic\Cms\Tables\Settings\Model as Setting;
+use Systopic\Cms\Settings\Files\Reconciler;
 
 /**
  * Every declared setting, as a tree — in one query.
@@ -138,6 +139,11 @@ final class SettingTree
     {
         if (!in_array($nodeType, self::NODE_TYPES, true)) {
             throw new \InvalidArgumentException("Unknown setting node type $nodeType.");
+        }
+        // The first load of a tree in a request asks whether its settings file
+        // changed since it was last reconciled (one stat, mostly).
+        if (!$scope->hasObject(self::class, 'tree:' . $nodeType)) {
+            Reconciler::check($scope, $nodeType);
         }
         return $scope->objectFor(self::class, 'tree:' . $nodeType, static fn(): self => self::build($scope, $nodeType));
     }

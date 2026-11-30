@@ -24,6 +24,24 @@ $render = function(array $rows, int $depth = 0) use (&$render, $e, $base, $open)
 ?>
 <h1><?= $e($this->label) ?></h1>
 <p class="tagsHint"><?= $e($this->intro) ?></p>
+<?php if ($note = $this->fileNote) { ?>
+<section class="widget settingFileNote<?= $note['error'] !== NULL ? ' is-error' : '' ?>" role="status" data-focus-id="settings-file-note">
+ <header>
+  <i class="cmsIcon cmsIcon-<?= $note['error'] !== NULL ? 'triangle-exclamation' : 'file-lines' ?>" aria-hidden="true"></i>
+  <div class="settingFileNoteTitle">
+   <h2>Settings file <code><?= $e($note['file']) ?></code></h2>
+   <?php if ($note['at'] !== NULL) { ?><small>Reconciled <?= $e(\Systopic\System\Sys\LocalTime::format($note['at'])) ?><?= $note['instance'] ? ' on ' . $e($note['instance']) : '' ?></small><?php } ?>
+  </div>
+  <button type="button" class="button icononly" data-on_click="dismissFileNote" aria-label="Dismiss this note"><i class="cmsIcon cmsIcon-xmark"></i></button>
+ </header>
+ <?php if ($note['error'] !== NULL) { ?><p class="settingFileNoteError">The file could not be applied, the database is unchanged: <?= $e($note['error']) ?></p><?php } ?>
+ <?php if ($note['lines']) { ?><ul><?php foreach ($note['lines'] as $line) { ?><li><?= $e($line) ?></li><?php } ?></ul><?php } ?>
+ <?php if ($note['unknown']) { ?>
+ <p>Asked for in the code, but not declared here — the code gets nothing:</p>
+ <ul class="settingFileNoteUnknown"><?php foreach ($note['unknown'] as $name => $info) { ?><li><code><?= $e($name) ?></code><?php if (!empty($info['where'])) { ?> <small><?= $e($info['where']) ?></small><?php } ?></li><?php } ?></ul>
+ <?php } ?>
+</section>
+<?php } ?>
 <section class="widget pageSettings">
  <header class="settingCreateActions"><a class="ajax button" href="<?= $e($base) ?>edit/?kind=group" data-focus-id="template-group-add"><i class="cmsIcon cmsIcon-folder"></i><span>Add group</span></a><a class="ajax button submit" href="<?= $e($base) ?>edit/?parent_id=0" data-focus-id="template-setting-add"><i class="cmsIcon cmsIcon-plus"></i><span>Add setting</span></a></header>
  <div class="tableScroll"><table><thead><tr><th></th><th aria-label="Type"></th><th>Label</th><th>Description</th><th></th></tr></thead><tbody><?php $render(SettingTree::load($this->scope, $this->nodeType)); ?></tbody></table></div>

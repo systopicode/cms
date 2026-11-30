@@ -118,7 +118,10 @@ eigenen Namen.
 - Gruppe `main` (jetzt auch `webp, mp4`): Poster + Galerie.
 - Media Settings (nur `main`): `duration` (Bilder: Anzeigedauer),
   `start_time` und `play_time` (Videos), `blend` (crossfade | through_black |
-  cut), `blend_time`, `motion` (Preset-Auswahl).
+  cut), `blend_time`, `motion` (Preset-Auswahl). Die Deklarationen stehen
+  zusätzlich in `config/settings/media.json` und entstehen daraus auf jeder
+  Stage von selbst (`settings-files.md`). Ändern im Admin auf DEV, die Datei
+  folgt.
 - **Motion-Presets** sind die Optionen der Auswahl `motion`. Neue Presets:
   Settings › Media Settings › Motion › Add option, mit **Value** in der Form
   `zoomStart zoomEnd[, x0 y0 x1 y1]` – Zoom 1 füllt den Rahmen; ein Punkt
@@ -126,7 +129,9 @@ eigenen Namen.
   Ein Zoom allein (`1.3, …`) ist ein fester Zoom. Dezimalpunkt, kein Komma
   (das Komma trennt Zoom und Weg). Vorhanden: Still `1`, Zoom center
   `1 1.2`, Zoom right/left/up/down `1 1.2, …`, Pan right/left/up/down
-  `1.3 1.3, …`. Unlesbarer Wert = Stillstand.
+  `1.3 1.3, …`. Unlesbarer Wert = Stillstand. Ein Preset, das auf LIVE
+  angelegt wird, bleibt dort und kommt mit dem nächsten Backup auf DEV in die
+  Datei.
 - Options-Werte sind allgemein (auch Page Settings): Lightbox einer Option hat
   „Value (optional)“, gespeichert als Vorgabe-Junction der Option (`varchar`),
   gelesen über `Definition::$optionValue`; `Gallery::choices('motion')` gibt
@@ -165,3 +170,4 @@ nicht mit gleichem Selektor.
 - `tests/media-settings.php` (DEV-DB, Rollback):
   `FLUXO_TEMPLATE_TEST_CONFIG=<DEV.*.json mit "db"> php tests/media-settings.php`
 - `tests/template-editor.php` (Page Settings, unverändert grün).
+- Settings-Dateien: `tests/setting-files*.php`, siehe `settings-files.md`.

@@ -9,6 +9,7 @@ use Systopic\Db\Scope;
 use Systopic\System\Tables\Junctions\Model as NodeJunction;
 use Systopic\Cms\Queries\SettingTree\Definition;
 use Systopic\Cms\Queries\SettingTree\SettingTree;
+use Systopic\Cms\Settings\Files\UnknownNames;
 
 /**
  * What one node has actually set — the successor of `pageSettings`.
@@ -126,7 +127,7 @@ final class SettingValues
      */
     public function value(string $name): mixed
     {
-        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
+        $definition = $this->declared($name);
         if ($definition === null) {
             return null;
         }
@@ -161,7 +162,7 @@ final class SettingValues
      */
     public function stored(string $name): mixed
     {
-        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
+        $definition = $this->declared($name);
         if ($definition === null) {
             return null;
         }
@@ -201,7 +202,7 @@ final class SettingValues
      */
     public function chosenAll(string $name): array
     {
-        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
+        $definition = $this->declared($name);
         if ($definition === null) {
             return [];
         }
@@ -241,5 +242,20 @@ final class SettingValues
     public function all(): array
     {
         return $this->bySettingNode;
+    }
+
+    /**
+     * The declaration a name means. A name nobody declared answers NULL, as
+     * always — and on DEV it is noted (`Settings\Files\UnknownNames`, E9):
+     * a template asking for a setting the database lacks is how the gallery
+     * settings went missing unnoticed.
+     */
+    private function declared(string $name): ?Definition
+    {
+        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
+        if ($definition === null) {
+            UnknownNames::note($this->scope, $this->nodeType, $name);
+        }
+        return $definition;
     }
 }
