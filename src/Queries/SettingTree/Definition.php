@@ -61,6 +61,58 @@ final class Definition
         get => (int) $this->node->id;
     }
 
+    /** Which tree this declaration belongs to: SettingTree::PAGE or ::MEDIA. */
+    public string $nodeType {
+        get => (string) $this->node->type;
+    }
+
+    /**
+     * Where a top-level declaration shows: template names for a page setting,
+     * media group names for a media setting. Empty means everywhere.
+     *
+     * @return list<string>
+     */
+    public array $visibleIn {
+        get => array_values(array_filter(
+            array_map('trim', explode(';', (string) $this->setting->showInTemplates)),
+            static fn(string $item): bool => $item !== '',
+        ));
+    }
+
+    /**
+     * Media settings only: the kinds of media this field is for (`image`,
+     * `video`), read off the top-level declaration. Empty means every kind.
+     *
+     * @return list<string>
+     */
+    public array $forKinds {
+        get {
+            $top = $this;
+            while ($top->parent !== null && $top->parent->type === 'group') {
+                $top = $top->parent;   // a field in a setting group follows its group
+            }
+            $own = array_values(array_filter(
+                array_map('trim', explode(';', (string) $this->setting->showForTypes)),
+                static fn(string $item): bool => $item !== '',
+            ));
+            return $own !== [] || $top === $this ? $own : $top->forKinds;
+        }
+    }
+
+    /** Is this media setting for a medium of this kind (`image`, `video`, `file`)? */
+    public function isVisibleForKind(string $kind): bool
+    {
+        $kinds = $this->forKinds;
+        return $kinds === [] || in_array($kind, $kinds, true);
+    }
+
+    /** Is this declaration shown where `$place` (a template or a media group) is? */
+    public function isVisibleIn(string $place): bool
+    {
+        $visibleIn = $this->visibleIn;
+        return $visibleIn === [] || in_array($place, $visibleIn, true);
+    }
+
     /** The name a template writes: `$settings->blueColumn`. */
     public ?string $name {
         get => $this->setting->name;
@@ -98,6 +150,19 @@ final class Definition
      */
     public mixed $default {
         get => self::valueIn($this->defaultJunction, $this->datatype);
+    }
+
+    /**
+     * What an option of a select stands for — a text the settings lightbox
+     * stores on its template row (`varchar`, whatever the datatype says).
+     * A choice is still said by the key; the value is what a template makes
+     * of it, e.g. the numbers of a motion preset. NULL when none is set.
+     */
+    public ?string $optionValue {
+        get {
+            $value = self::valueIn($this->defaultJunction, 'varchar');
+            return $value === null || $value === '' ? null : (string) $value;
+        }
     }
 
     /** The option with this name, or NULL. */

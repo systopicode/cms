@@ -13,6 +13,11 @@ if (($this->state->id ?? null) === null) {
 	echo '<!-- controls: no page selected -->';
 	return;
 }
+// ?media=<group>: the head of the Media Library list — panel media/.
+if ($this->mediaView() !== null) {
+	$this->withChild('media', 'controls');
+	return;
+}
 $page = $this->page;
 $crumbs = [];
 $walker = $page?->parent;

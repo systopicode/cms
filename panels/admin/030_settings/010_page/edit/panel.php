@@ -32,7 +32,12 @@ class Panel extends PanelNode {
 		get => Scope::default();
 	}
 
+	/** The tree of the list this lightbox belongs to — page or media settings. */
+	public string $nodeType {
+		get => $this->parent->nodeType ?? SettingTree::PAGE;
+	}
+
 	public ?Definition $definition {
-		get => ($id = (int) \http::get('id')) > 1 ? SettingTree::byNodeId($this->scope, $id) : NULL;
+		get => ($id = (int) \http::get('id')) > 1 ? SettingTree::byNodeId($this->scope, $id, $this->nodeType) : NULL;
 	}
 }

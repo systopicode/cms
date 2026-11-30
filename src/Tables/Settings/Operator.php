@@ -7,6 +7,7 @@ namespace Systopic\Cms\Tables\Settings;
 use Systopic\Db\Type\Decimal;
 use Systopic\Db\Type\Text;
 use Systopic\Cms\Queries\SettingTree\Definition;
+use Systopic\Cms\Queries\SettingTree\SettingTree;
 use Systopic\System\Tables\Junctions\Model as NodeJunction;
 use Systopic\System\Tables\Nodes\Model as Node;
 
@@ -19,7 +20,7 @@ use Systopic\System\Tables\Nodes\Model as Node;
 final class Operator
 {
     /** The declaration columns the settings panel edits. */
-    public const EDITABLE = ['name', 'label', 'description', 'type', 'datatype', 'showInTemplates'];
+    public const EDITABLE = ['name', 'label', 'description', 'type', 'datatype', 'showInTemplates', 'showForTypes'];
 
     /** The value columns of a default. */
     public const DEFAULT_COLUMNS = ['varchar', 'int', 'decimal'];
@@ -30,13 +31,16 @@ final class Operator
      *
      * Saving the setting takes the new node along and inserts it first.
      *
+     * The node type is the parent's; at the top level it says which tree the
+     * declaration starts in (`SettingTree::PAGE` or `::MEDIA`).
+     *
      * @param list<Definition> $siblings
      */
-    public static function create(?Definition $parent, array $siblings): Model
+    public static function create(?Definition $parent, array $siblings, string $nodeType = SettingTree::PAGE): Model
     {
         $node = new Node();
         $node->parentNode = $parent?->node;
-        $node->type = 'setting';
+        $node->type = $parent?->nodeType ?? $nodeType;
         $node->ordering = array_reduce($siblings, static fn(int $max, Definition $d): int => max($max, (int) $d->node->ordering), 0) + 2;
 
         $setting = new Model();
@@ -65,6 +69,7 @@ final class Operator
                 'datatype'    => $setting->datatype = (string) $value,
                 'description' => $setting->description = new Text((string) $value),
                 'showInTemplates' => $setting->showInTemplates = (string) $value,
+                'showForTypes' => $setting->showForTypes = (string) $value,
                 default       => throw new \InvalidArgumentException("setting field $field is not editable"),
             };
         }

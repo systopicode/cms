@@ -15,10 +15,11 @@
 -- die Zeile mit der id 1 ist im Bestand die Vorlagenzeile, und ein Wert, der
 -- an ihr haengt, gilt fuer jede Seite, die keinen eigenen hat.
 --
--- `node_type = 'setting'` ist die Bedingung, die auch der Bestand stellt
--- (`pageSettings.sql`: `setting_parent_nodes.node_type = 'setting'`).
--- Deklarationen ohne Knoten — die Vorlagenzeile `setting_node_id = 0` — fallen
--- durch den JOIN heraus, und das ist richtig: ohne Knoten kein Platz im Baum.
+-- `node_type = :nodeType` picks the tree: 'setting' are the page settings (the
+-- condition the legacy `pageSettings.sql` sets as well), 'mediaSetting' the
+-- settings of media. Declarations without a node — the template row
+-- `setting_node_id = 0` — drop out through the JOIN, and rightly so: without a
+-- node there is no place in the tree.
 
 SELECT
 	node_id,
@@ -34,6 +35,7 @@ SELECT
 	setting_label,
 	setting_description,
 	setting_show_in_templates,
+	setting_show_for_types,
 
 	junction_node_id,
 	junction_setting_node_id,
@@ -45,7 +47,7 @@ FROM cms_nodes
 JOIN cms_settings ON setting_node_id = node_id
 LEFT JOIN cms_junctions ON junction_setting_node_id = node_id AND junction_node_id = 1
 
-WHERE node_type = 'setting'
+WHERE node_type = :nodeType
 
 -- COALESCE, weil die Wurzel in dieser Installation beides sein kann: der
 -- Spalten-DEFAULT steht inzwischen auf NULL, die vorhandenen Zeilen tragen

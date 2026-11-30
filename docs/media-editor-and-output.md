@@ -125,3 +125,8 @@ unter einer Datensatzsperre. HTTP 409 schreibt nichts und erhält den lokalen
 Entwurf zur erneuten Prüfung; andere Bearbeiter werden nicht überschrieben.
 
 Prüfstand und ausführbare Prüfungen: [Release-Abnahme](qa/media-search-release-2026-11-27.md).
+
+## Media Settings und Galerie
+
+Felder pro Medium, die Media-Liste im Main-Panel und die Galerie (erstes
+Medium = Poster): [media-settings-and-gallery.md](media-settings-and-gallery.md).

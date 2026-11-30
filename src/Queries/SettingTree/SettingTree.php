@@ -33,9 +33,24 @@ use Systopic\Cms\Tables\Settings\Model as Setting;
  *
  * Why this is a query and not a method on `Setting`: loading is a verb and
  * `Setting` is a row.
+ *
+ * **Two trees in one table.** The node type says what a declaration is for:
+ * `setting` (PAGE) for the settings of a page, `mediaSetting` (MEDIA) for
+ * those of a medium. Both live in `cms_settings`, both store their values in
+ * `cms_junctions` against the node that carries them. Every method takes the
+ * type; it defaults to the page settings, which is what every caller before
+ * the media settings meant.
  */
 final class SettingTree
 {
+    /** Node type of the page settings. */
+    public const PAGE = 'setting';
+
+    /** Node type of the media settings. */
+    public const MEDIA = 'mediaSetting';
+
+    public const NODE_TYPES = [self::PAGE, self::MEDIA];
+
     /**
      * @param list<Definition> $roots the topmost settings, options attached
      * @param array<int, Definition> $byNodeId node id => definition, roots and options
@@ -50,16 +65,16 @@ final class SettingTree
      *
      * @return list<Definition>
      */
-    public static function load(Scope $scope): array
+    public static function load(Scope $scope, string $nodeType = self::PAGE): array
     {
-        return self::tree($scope)->roots;
+        return self::tree($scope, $nodeType)->roots;
     }
 
     /** A root setting by the name a template uses. */
-    public static function byName(Scope $scope, string $name): ?Definition
+    public static function byName(Scope $scope, string $name, string $nodeType = self::PAGE): ?Definition
     {
         $parts = explode('.', $name);
-        $rows = self::load($scope);
+        $rows = self::load($scope, $nodeType);
         $found = null;
         foreach ($parts as $part) {
             $found = null;
@@ -71,7 +86,7 @@ final class SettingTree
         // A unique existing field key still resolves after it is visually grouped.
         // Explicit group.field paths disambiguate repeated names.
         if (count($parts) === 1) {
-            $matches = array_filter(self::all($scope), static fn($d) => $d->name === $name && (!$d->parent || $d->parent->type === 'group'));
+            $matches = array_filter(self::all($scope, $nodeType), static fn($d) =>$d->name === $name && (!$d->parent || $d->parent->type === 'group'));
             if (count($matches) === 1) return reset($matches);
         }
         return null;
@@ -83,15 +98,15 @@ final class SettingTree
      * The direction the junction needs: a junction row names a node, and what
      * that node is has to be looked up here.
      */
-    public static function byNodeId(Scope $scope, int $nodeId): ?Definition
+    public static function byNodeId(Scope $scope, int $nodeId, string $nodeType = self::PAGE): ?Definition
     {
-        return self::tree($scope)->byNodeId[$nodeId] ?? null;
+        return self::tree($scope, $nodeType)->byNodeId[$nodeId] ?? null;
     }
 
     /** @return array<int, Definition> every definition, options included */
-    public static function all(Scope $scope): array
+    public static function all(Scope $scope, string $nodeType = self::PAGE): array
     {
-        return self::tree($scope)->byNodeId;
+        return self::tree($scope, $nodeType)->byNodeId;
     }
 
     /**
@@ -110,7 +125,7 @@ final class SettingTree
     public static function move(Scope $scope, Definition $definition, int $direction): array
     {
         $siblings = $definition->parent === null
-            ? self::load($scope)
+            ? self::load($scope, $definition->nodeType)
             : $definition->parent->options;
 
         [, $changed] = NodeOperator::move($siblings, $definition, $direction, static fn(Definition $d): Node => $d->node);
@@ -119,12 +134,15 @@ final class SettingTree
 
     // ------------------------------------------------------------ loading
 
-    private static function tree(Scope $scope): self
+    private static function tree(Scope $scope, string $nodeType): self
     {
-        return $scope->objectFor(self::class, 'tree', static fn(): self => self::build($scope));
+        if (!in_array($nodeType, self::NODE_TYPES, true)) {
+            throw new \InvalidArgumentException("Unknown setting node type $nodeType.");
+        }
+        return $scope->objectFor(self::class, 'tree:' . $nodeType, static fn(): self => self::build($scope, $nodeType));
     }
 
-    private static function build(Scope $scope): self
+    private static function build(Scope $scope, string $nodeType): self
     {
         Registry::register(Node::class);
         Registry::register(Setting::class);
@@ -133,7 +151,7 @@ final class SettingTree
         // A declared column that is not in cms_settings yet (1054) is added
         // from the model and the query runs again. Same opt-in as TagGroups.
         $rows = $scope->rows(
-            __DIR__ . '/SettingTree.sql', [],
+            __DIR__ . '/SettingTree.sql', ['nodeType' => $nodeType],
             provisioner: new Provisioner($scope->connection),
         );
 

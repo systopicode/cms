@@ -59,8 +59,22 @@ final class Model extends TableRow
 
     /**
      * Semicolon-separated template names. Empty means every template.
+     *
+     * For a media setting (node type `mediaSetting`) the names are media
+     * groups (`main`, `galleryLeft` …) — the place a medium sits in, the
+     * way a template is the place a page has. `Definition::isVisibleIn()`.
      */
     public ?string $showInTemplates {
+        get => $this->__get__(__PROPERTY__);
+        set => $this->__set__(__PROPERTY__, $value);
+    }
+
+    /**
+     * Media settings only: semicolon-separated kinds of media the field is
+     * for (`image`, `video`). Empty means every kind.
+     * `Definition::isVisibleForKind()`.
+     */
+    public ?string $showForTypes {
         get => $this->__get__(__PROPERTY__);
         set => $this->__set__(__PROPERTY__, $value);
     }

@@ -1,0 +1,162 @@
+/*
+ * The Media Library as a list in main (media/: main, controls, sidebar) and the way in from
+ * the pylon. Built from the existing parts: widget, tableScroll, splitApply,
+ * the language switch's button. Proposal for Lars: .cursor/team/2026-11-30-media-list-view.md
+ */
+
+/* pylon: the list button beside the group info. :has() for the weight:
+   pages.mml.css sorts after this file and sets the two-column grid. */
+.cms div.mmlContent li.title > h4:has(> .mediaGroupList) { grid-template-columns: minmax(0, 1fr) auto auto; gap: .25rem; }
+.cms div.mmlContent h4 .mediaGroupList { justify-self: end; margin: 0; min-height: 1.25rem; min-width: 1.25rem; padding: .125rem; font-size: .8rem; }
+.cms div.mmlContent h4 .mediaGroupList.is-current { background: var(--cmsHighlightColor); color: var(--cmsTextColor); }
+body[data-page-share-picker] .mmlContent .mediaGroupList { display: none; }
+
+/* header: page > Media Library > [group] */
+header.cms .mediaViewTitle > .cmsIcon-chevron-right { font-size: .6rem; color: var(--cmsMuted); }
+header.cms .mediaGroupSwitch { flex: 0 0 auto; }
+header.cms .mediaGroupSwitch > .splitApplyMenu {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0 .55rem 0 .65rem;
+    border: 0;
+    border-radius: var(--cmsRadius);
+    background: var(--cmsButtonBg);
+    color: var(--cmsTextColor);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+header.cms .mediaGroupSwitch > .splitApplyMenu i { font-size: .7rem; color: var(--cmsMuted); }
+header.cms .mediaViewClose { margin-inline-start: auto; }
+.cms .splitApplyList.is-open > a > small { margin-inline-start: auto; padding-inline-start: 1rem; color: var(--cmsMuted); }
+.cms .splitApplyList.is-open > a.is-current { font-weight: 700; }
+
+/* the list */
+/* main's column does not scroll; the preview and the other panels bring their
+   own scroller (.cmsPreview, section.cms) - the list is its own as well */
+.cms .mediaListView { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: var(--cmsCardPadding); }
+.cms .mediaListView > .tagsHint { margin: 0 0 1rem; }
+.cms .mediaList .tableScroll > table { width: 100%; }
+.cms .mediaList td { vertical-align: top; }
+.cms .mediaList tbody tr { position: relative; transform: translate(0); }
+
+.cms .mediaList td.mediaOrder { position: static; width: 2.25rem; padding: .5rem .25rem; text-align: center; }
+.cms .mediaList td.mediaOrder > button { display: flex; margin: 0 auto; }
+.cms .mediaList td.mediaOrder > button[disabled] { visibility: hidden; }
+.cms .mediaList .mediaGrip { display: inline-flex; justify-content: center; align-items: center; width: 1.5rem; height: 2rem; color: var(--cmsMuted); cursor: grab; }
+
+.cms .mediaList td.mediaFile { width: 30%; min-width: 16rem; }
+.cms .mediaList .mediaFileCell { position: relative; display: flex; gap: .85rem; align-items: flex-start; padding-inline-end: 2rem; cursor: pointer; }
+.cms .mediaList .mediaFileCell > .mediaEdit { position: absolute; top: 0; right: 0; margin: 0; }
+.cms .mediaList .mediaThumb {
+    position: relative;
+    flex: 0 0 9rem;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--cmsRadius);
+    background: var(--cmsPanelAlt);
+    color: var(--cmsMuted);
+}
+.cms .mediaList .mediaThumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cms .mediaList .mediaThumb > i { font-size: 1.5rem; }
+.cms .mediaList .mediaThumb > img + i { position: absolute; right: .3rem; bottom: .3rem; font-size: .8rem; padding: .2rem; border-radius: 3px; background: var(--cmsCanvas); }
+.cms .mediaList .mediaFacts { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.cms .mediaList .mediaFacts b { font-weight: 600; overflow-wrap: anywhere; }
+.cms .mediaList .mediaFacts .mediaKind { color: var(--cmsMuted); font-weight: 500; }
+.cms .mediaList .mediaFacts small { color: var(--cmsMuted); font-size: .75rem; overflow-wrap: anywhere; }
+
+.cms .mediaList .mediaSettingFields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem .75rem; }
+.cms .mediaList .mediaSetting { display: flex; flex-direction: column; gap: .2rem; min-width: 0; margin: 0; font-size: .75rem; font-weight: 600; color: var(--cmsSubText); }
+.cms .mediaList .mediaSetting > :is(input, select) { width: 100%; min-width: 0; margin: 0; }
+.cms .mediaList .mediaSetting > input.is-number { text-align: right; }
+.cms .mediaList .mediaSetting.checkbox { flex-direction: row; align-items: center; justify-content: space-between; }
+.cms .mediaList .mediaSettingGroup { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem .75rem; margin: 0; padding: .5rem .75rem .75rem; border: 1px solid var(--cmsLine); border-radius: var(--cmsRadius); }
+.cms .mediaList .mediaSettingGroup > legend { padding: 0 .25rem; font-size: .75rem; font-weight: 700; }
+
+
+.cms .mediaList tr.is-alias td:not(.mediaOrder) { opacity: .7; }
+.cms .mediaList tr.is-poster > td { background: color-mix(in srgb, var(--cmsHighlightColor) 10%, var(--cmsCanvas)); }
+.cms .mediaList tr.is-selected > td { background: color-mix(in srgb, var(--cmsHighlightColor) 26%, var(--cmsCanvas)); }
+.cms .mediaList tr.is-selected > td:first-child { box-shadow: inset 3px 0 0 var(--cmsHighlightColor); }
+.cms .mediaList .mediaFacts .mediaPosterNote { color: var(--cmsTextColor); }
+.cms .mediaList .mediaFacts .mediaPosterWarning { color: var(--cmsError); }
+.cms .mediaList .mediaSetting .mediaSettingKind { font-weight: 500; color: var(--cmsMuted); }
+.cms .mediaList .mediaSetting > input::placeholder { color: var(--cmsMuted); opacity: .8; }
+
+/* the plus at the end of the list - like the one in the pylon library */
+.cms .mediaListUpload,
+.cms .mediaListUpload ul { margin: 0; padding: 0; list-style: none; }
+.cms .mediaListView .mediaList + .mediaListUpload { margin-top: .75rem; }
+.cms .mediaListUpload li.upload {
+    position: relative;
+    display: flex;
+    min-height: 4.5rem;
+    border: 1px dashed color-mix(in srgb, var(--cmsMainColor) 30%, var(--cmsLineStrong));
+    border-radius: var(--cmsRadius);
+    color: var(--cmsMuted);
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+}
+.cms .mediaListUpload li.upload:hover {
+    border-color: var(--cmsHighlightColor);
+    background: color-mix(in srgb, var(--cmsHighlightColor) 8%, transparent);
+    color: var(--cmsHighlightText);
+}
+.cms .mediaListUpload .mmlUploadButton {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.cms .mediaListUpload .mmlUploadButton i { vertical-align: middle; font-size: 1.125rem; }
+/* files over the page: the plus shows where they go, the list takes them all */
+body.fileDrag .mediaListUpload li.upload { border-color: var(--cmsHighlightColor); }
+body.fileDrag .mediaListView li.upload.fileOver {
+    border-style: solid;
+    border-color: var(--cmsHighlightColor);
+    background: color-mix(in srgb, var(--cmsHighlightColor) 16%, var(--cmsCanvas));
+    color: var(--cmsTextColor);
+}
+.cms .mediaListUpload li.upload.loading { pointer-events: none; }
+.cms .mediaListUpload li.upload.loading > .mmlUploadButton { opacity: 0; }
+.cms .mediaListUpload li.upload.loading:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: -.575rem 0 0 -.575rem;
+    border-radius: 50%;
+    border: 2px solid var(--cmsMainColor);
+    border-top-color: transparent;
+    animation: spinner .6s linear infinite;
+}
+
+/* the sidebar of the list (media/sidebar/) */
+.cms aside.mediaSidebar .mediaSidebarHead { display: flex; flex-direction: column; gap: .15rem; padding: var(--cmsCardPadding); border-bottom: 1px solid var(--cmsLine); }
+.cms aside.mediaSidebar .mediaSidebarHead small { color: var(--cmsMuted); font-size: .75rem; overflow-wrap: anywhere; }
+.cms aside.mediaSidebar .mediaSidebarEmpty { padding: var(--cmsCardPadding); margin: 0; }
+.cms aside.mediaSidebar .mediaSidebarLinks { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; }
+
+@media (max-width: 1280px) {
+    .cms .mediaList :is(.mediaSettingFields, .mediaSettingGroup) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+    .cms .mediaList td.mediaFile { min-width: 0; }
+    .cms .mediaList .mediaThumb { flex-basis: 6rem; }
+}

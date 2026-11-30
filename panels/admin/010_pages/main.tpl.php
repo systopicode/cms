@@ -22,6 +22,11 @@ if ($page === null || $page->row === null) {
 	include "controls.languages.tpl.php";
 	return;
 }
+// ?media=<group>: the Media Library of the page as a list — panel media/.
+if ($this->mediaView() !== null) {
+	$this->withChild('media', 'main');
+	return;
+}
 $route   = \Systopic\Cms\Pages\Route\Route::getInstance();
 $pageNav = \Systopic\Cms\Pages\Route\RouteNode::getNavigator();
 if ($route !== null && $pageNav !== null) {

@@ -1,0 +1,5 @@
+/* The media settings list and its lightboxes look like the page settings. */
+@import url("../010_page/page.css") layer(cms);
+
+/* the media types pick hides like the group pick when "all" is chosen */
+.settingKindsPick:has(input[name="type_visibility"][value="all"]:checked) .templatePick { display: none; }

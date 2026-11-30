@@ -12,13 +12,17 @@ $definition = $this->definition;
 switch ($this->action) {
     case 'createSetting':
         $values = (array) (\http::posted() ?: []);
-        $parent = SettingTree::byNodeId($this->scope, (int) \http::get('parent_id'));
+        $parent = SettingTree::byNodeId($this->scope, (int) \http::get('parent_id'), $this->nodeType);
         if ((int) \http::get('parent_id') > 1 && !$parent) {
             \message::error('This group no longer exists.');
             break;
         }
         try {
-            $created = TemplateEditor::create($this->scope, $parent, (string) ($values['kind'] ?? 'text'), (string) ($values['label'] ?? ''), (string) ($values['description'] ?? ''));
+            $created = TemplateEditor::create($this->scope, $parent, (string) ($values['kind'] ?? 'text'), (string) ($values['label'] ?? ''), (string) ($values['description'] ?? ''), $this->nodeType);
+            // An option may stand for a value (a motion preset's numbers): it is the option's default.
+            if ($parent?->type === 'select' && trim((string) ($values['value'] ?? '')) !== '') {
+                $this->scope->save(SettingOperator::assignDefault($created, ['varchar' => trim((string) $values['value'])]));
+            }
             \http::redirect($this->href . '?id=' . $created->nodeId);
         } catch (\InvalidArgumentException $error) {
             \message::error($error->getMessage());
@@ -30,7 +34,7 @@ switch ($this->action) {
         $values = (array) (\http::posted() ?: []);
         $label = trim((string) ($values['label'] ?? ''));
         $name = trim((string) ($values['name'] ?? ''));
-        $siblings = $definition->parent?->options ?? SettingTree::load($this->scope);
+        $siblings = $definition->parent?->options ?? SettingTree::load($this->scope, $this->nodeType);
         if ($label === '' || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name)) {
             \message::error('Enter a name and a valid template key.'); break;
         }
@@ -50,13 +54,21 @@ switch ($this->action) {
                 $assigned['description'] = (string) $values['description'];
             }
             if (!$definition->parent) {
-                $known = array_keys((array) \template::getAll());
+                $known = array_keys($this->parent->visibilityChoices());
                 $picked = array_values(array_intersect($known, (array) ($values['templates'] ?? [])));
                 $assigned['showInTemplates'] = ($values['visibility'] ?? 'all') === 'all' ? '' : ($picked ? implode(';', $picked) : '__none__');
+                // media settings: for pictures, videos or both (none ticked = all)
+                if (array_key_exists('type_visibility', $values)) {
+                    $kinds = array_values(array_intersect(array_keys($this->parent->kindChoices()), (array) ($values['types'] ?? [])));
+                    $assigned['showForTypes'] = $values['type_visibility'] === 'all' ? '' : implode(';', $kinds);
+                }
             }
             $this->scope->save(SettingOperator::assign($definition->setting, $assigned));
             if (array_key_exists('default', $values) && $definition->type === 'input' && !$definition->parent) {
                 $this->scope->save(SettingOperator::assignDefault($definition, [$definition->datatype => $default]));
+            }
+            if (array_key_exists('value', $values) && $definition->parent?->type === 'select') {
+                $this->scope->save(SettingOperator::assignDefault($definition, ['varchar' => trim((string) $values['value'])]));
             }
         });
         \message::confirm('Setting saved.');
@@ -82,7 +94,7 @@ switch ($this->action) {
         break;
 
     case 'removeChild':
-        $child = SettingTree::byNodeId($this->scope, (int) \http::dataset('child_id'));
+        $child = SettingTree::byNodeId($this->scope, (int) \http::dataset('child_id'), $this->nodeType);
         if (!$definition || !$child || $child->parent?->nodeId !== $definition->nodeId || $child->options !== []) {
             \message::error('This field cannot be removed here.'); break;
         }

@@ -23,9 +23,9 @@ $render = function(array $rows, int $depth = 0) use (&$render, $e, $base, $open)
 };
 ?>
 <h1><?= $e($this->label) ?></h1>
-<p class="tagsHint">Create fields for the Settings area in Pages. Groups keep related fields together. Your templates decide how these values affect the website.</p>
+<p class="tagsHint"><?= $e($this->intro) ?></p>
 <section class="widget pageSettings">
  <header class="settingCreateActions"><a class="ajax button" href="<?= $e($base) ?>edit/?kind=group" data-focus-id="template-group-add"><i class="cmsIcon cmsIcon-folder"></i><span>Add group</span></a><a class="ajax button submit" href="<?= $e($base) ?>edit/?parent_id=0" data-focus-id="template-setting-add"><i class="cmsIcon cmsIcon-plus"></i><span>Add setting</span></a></header>
- <div class="tableScroll"><table><thead><tr><th></th><th aria-label="Type"></th><th>Label</th><th>Description</th><th></th></tr></thead><tbody><?php $render(SettingTree::load($this->scope)); ?></tbody></table></div>
+ <div class="tableScroll"><table><thead><tr><th></th><th aria-label="Type"></th><th>Label</th><th>Description</th><th></th></tr></thead><tbody><?php $render(SettingTree::load($this->scope, $this->nodeType)); ?></tbody></table></div>
 
 </section>

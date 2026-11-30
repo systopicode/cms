@@ -29,9 +29,15 @@ final class TemplateEditor
         };
     }
 
-    /** Creates a complete, usable definition, including invisible storage children. */
-    public static function create(Scope $scope, ?Definition $parent, string $kind, string $label, string $description = ''): Definition
+    /**
+     * Creates a complete, usable definition, including invisible storage children.
+     *
+     * `$nodeType` picks the tree at the top level (page or media settings);
+     * below a parent the parent's tree applies.
+     */
+    public static function create(Scope $scope, ?Definition $parent, string $kind, string $label, string $description = '', string $nodeType = SettingTree::PAGE): Definition
     {
+        $nodeType = $parent?->nodeType ?? $nodeType;
         $label = trim($label);
         if ($label === '') {
             throw new \InvalidArgumentException('Give this setting a name.');
@@ -45,16 +51,16 @@ final class TemplateEditor
         if ($parent !== null && !in_array($parent->type, ['group', 'select'], true)) {
             throw new \InvalidArgumentException('This setting cannot contain more fields.');
         }
-        return $scope->connection->transactional(static function () use ($scope, $parent, $kind, $label, $description): Definition {
-            $siblings = $parent?->options ?? SettingTree::load($scope);
-            $row = Operator::create($parent, $siblings);
+        return $scope->connection->transactional(static function () use ($scope, $parent, $kind, $label, $description, $nodeType): Definition {
+            $siblings = $parent?->options ?? SettingTree::load($scope, $nodeType);
+            $row = Operator::create($parent, $siblings, $nodeType);
             $row->label = $label;
             Operator::assign($row, ['description' => trim($description)]);
             $row->name = self::key($label, $siblings);
             $row->type = $parent?->type === 'select' ? 'option' : self::KINDS[$kind][2];
             $row->datatype = self::KINDS[$kind][3];
             $scope->save($row);
-            $definition = SettingTree::byNodeId($scope, (int) $row->node->id);
+            $definition = SettingTree::byNodeId($scope, (int) $row->node->id, $nodeType);
             if ($parent?->type !== 'select' && in_array($row->type, ['input', 'checkbox'], true)) {
                 $value = Operator::create($definition, []);
                 $value->type = 'input';
@@ -63,7 +69,7 @@ final class TemplateEditor
                 $value->datatype = $row->datatype;
                 $scope->save($value);
             }
-            return SettingTree::byNodeId($scope, (int) $row->node->id);
+            return SettingTree::byNodeId($scope, (int) $row->node->id, $nodeType);
         });
     }
 
@@ -76,7 +82,7 @@ final class TemplateEditor
         for ($p = $parent; $p; $p = $p->parent) {
             if ($p->nodeId === $item->nodeId) throw new \InvalidArgumentException('A group cannot contain itself.');
         }
-        $siblings = $parent?->options ?? SettingTree::load($scope);
+        $siblings = $parent?->options ?? SettingTree::load($scope, $item->nodeType);
         foreach ($siblings as $sibling) {
             if ($sibling->nodeId !== $item->nodeId && $sibling->name === $item->name) throw new \InvalidArgumentException('A field with this template key already exists in that group.');
         }

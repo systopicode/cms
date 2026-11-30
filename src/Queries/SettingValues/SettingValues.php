@@ -46,13 +46,15 @@ final class SettingValues
         private readonly Scope $scope,
         public readonly int $nodeId,
         private readonly array $bySettingNode,
+        /** Which declarations names are looked up in: SettingTree::PAGE or ::MEDIA. */
+        public readonly string $nodeType = SettingTree::PAGE,
     ) {}
 
     /** The values of one node. */
-    public static function of(Scope $scope, int $nodeId): self
+    public static function of(Scope $scope, int $nodeId, string $nodeType = SettingTree::PAGE): self
     {
-        return self::forNodes($scope, [$nodeId])[$nodeId]
-            ?? new self($scope, $nodeId, []);
+        return self::forNodes($scope, [$nodeId], $nodeType)[$nodeId]
+            ?? new self($scope, $nodeId, [], $nodeType);
     }
 
     /**
@@ -61,7 +63,7 @@ final class SettingValues
      * @param  list<int> $nodeIds
      * @return array<int, self> node id => values, one entry per id asked for
      */
-    public static function forNodes(Scope $scope, array $nodeIds): array
+    public static function forNodes(Scope $scope, array $nodeIds, string $nodeType = SettingTree::PAGE): array
     {
         $nodeIds = array_values(array_unique(array_map('intval', $nodeIds)));
 
@@ -90,7 +92,7 @@ final class SettingValues
 
         $out = [];
         foreach ($perNode as $id => $junctions) {
-            $out[$id] = new self($scope, $id, $junctions);
+            $out[$id] = new self($scope, $id, $junctions, $nodeType);
         }
         return $out;
     }
@@ -124,7 +126,7 @@ final class SettingValues
      */
     public function value(string $name): mixed
     {
-        $definition = SettingTree::byName($this->scope, $name);
+        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
         if ($definition === null) {
             return null;
         }
@@ -159,7 +161,7 @@ final class SettingValues
      */
     public function stored(string $name): mixed
     {
-        $definition = SettingTree::byName($this->scope, $name);
+        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
         if ($definition === null) {
             return null;
         }
@@ -199,7 +201,7 @@ final class SettingValues
      */
     public function chosenAll(string $name): array
     {
-        $definition = SettingTree::byName($this->scope, $name);
+        $definition = SettingTree::byName($this->scope, $name, $this->nodeType);
         if ($definition === null) {
             return [];
         }

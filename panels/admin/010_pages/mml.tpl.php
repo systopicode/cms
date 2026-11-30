@@ -12,6 +12,7 @@ use Systopic\System\Media\GroupPolicy;
 
 $e = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES);
 $groupInfo = $this->mediaGroups;
+$listedGroup = $this->mediaViewGroup();
 ?>
 <ul data-all-media-accept="<?= $e(GroupPolicy::accept([], 'text')) ?>" data-node_parent_node_id='<?= (int) ($this->state->id ?? 0) ?>'>
 <?php foreach ($this->library as $groupName => $entries) {
@@ -22,7 +23,7 @@ $groupInfo = $this->mediaGroups;
 	};
 	?>
 	<li class='title notselectable' <?= html::arrayToDataAttr(['media_group' => $groupName, 'drop_accept' => 'media', 'on_drop' => 'mml/updateMediaGroup', 'media-accept' => GroupPolicy::accept($groupInfo, $groupName)]) ?>>
-		<h4><span><?= $e($label) ?></span><a class="ajax button transparent icononly small mediaGroupInfo" data-history="false" href="<?= $e($this->href . 'mml/groupInfo/?group=' . rawurlencode($groupName)) ?>" title="Allowed file types" aria-label="Allowed file types for <?= $e($label) ?>"><i class="cmsIcon cmsIcon-circle-info"></i></a></h4>
+		<h4><span><?= $e($label) ?></span><a class="ajax button transparent icononly small mediaGroupList<?= $listedGroup === $groupName ? ' is-current' : '' ?>" href="<?= $e($this->mediaViewHref((string) $groupName)) ?>" title="Show as list: settings, tags, order" aria-label="Show <?= $e($label) ?> as list"<?= $listedGroup === $groupName ? ' aria-current="true"' : '' ?>><i class="cmsIcon cmsIcon-list"></i></a><a class="ajax button transparent icononly small mediaGroupInfo" data-history="false" href="<?= $e($this->href . 'mml/groupInfo/?group=' . rawurlencode($groupName)) ?>" title="Allowed file types" aria-label="Allowed file types for <?= $e($label) ?>"><i class="cmsIcon cmsIcon-circle-info"></i></a></h4>
 		<ul>
 			<li class="upload" data-upload-many>
 				<button type="button" class="mmlUploadButton" aria-label="Add files to <?= $e($label) ?>" title="Add files to <?= $e($label) ?>"><i class='cmsIcon cmsIcon-plus' aria-hidden="true"></i></button>

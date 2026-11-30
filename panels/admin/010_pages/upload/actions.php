@@ -201,10 +201,15 @@ $store = static function (string $tmpFileNative, string $fileName, string $label
 	$pages->updateView('mml');
 	if (!http::put('queue')) {
 		$pages->pageChanged();
+		// Back to where the upload started: the Media Library list stays open
+		// (an address with ?id= and without ?media= would close it).
 		http::redirect('../', '', array_filter([
 			'id' => (int) ($pages->state->id ?? 0),
 			'lang' => (string) ($pages->state->lang ?? ''),
+			'media' => (string) ($pages->state->mediaView ?? ''),
 		], static fn($value): bool => $value !== '' && $value !== 0));
+	} elseif (($pages->state->mediaView ?? NULL) !== NULL) {
+		$pages->updateView('main'); // the list shows the new file too
 	}
 	return TRUE;
 };

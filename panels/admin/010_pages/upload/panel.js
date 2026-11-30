@@ -509,21 +509,27 @@
 					document.body.classList.remove('fileDrag');
 				}
 			});
+			// The library in the pylon, and the Media Library list in main
+			// (media.tpl.php): there the whole list takes files, into its group.
 			var dropHost = (event) => {
 				if (!event.target || !event.target.closest) {
 					return null;
 				}
-				return event.target.closest('div.mmlContent');
+				return event.target.closest('div.mmlContent, .mediaListView');
+			};
+			var listPlus = (event) => {
+				var view = event.target.closest('.mediaListView');
+				return view ? view.querySelector('.mediaListUpload li.upload') : null;
 			};
 			var markDrop = (event) => {
-				document.querySelectorAll('div.mmlContent li.fileOver').forEach((el) => {
+				document.querySelectorAll('div.mmlContent li.fileOver, .mediaListView li.fileOver').forEach((el) => {
 					el.classList.remove('fileOver');
 				});
 				if (!event.target || !event.target.closest) {
 					return null;
 				}
 				var tile = event.target.closest('li[data-node_id]:not(.title):not(.upload)');
-				var plus = event.target.closest('li.upload');
+				var plus = event.target.closest('li.upload') || (tile ? null : listPlus(event));
 				var hit = tile || plus;
 				if (hit) {
 					hit.classList.add('fileOver');
@@ -543,7 +549,7 @@
 			document.addEventListener('drop', (event) => {
 				depth = 0;
 				document.body.classList.remove('fileDrag');
-				document.querySelectorAll('div.mmlContent li.fileOver').forEach((el) => {
+				document.querySelectorAll('div.mmlContent li.fileOver, .mediaListView li.fileOver').forEach((el) => {
 					el.classList.remove('fileOver');
 				});
 				if (!carriesFiles(event) || !dropHost(event)) {
@@ -557,8 +563,8 @@
 					return;
 				}
 				var tile = event.target.closest('li[data-node_id]:not(.title):not(.upload)');
-				var plus = event.target.closest('li.upload');
-				var group = event.target.closest('li.title');
+				var plus = event.target.closest('li.upload') || (tile ? null : listPlus(event));
+				var group = event.target.closest('li.title') || (plus ? plus.closest('li.title') : null);
 				var where = {tile: tile, plus: plus, group: group};
 				var host = where.plus || (where.group && where.group.querySelector('li.upload'));
 				if (files.length === 1 && files[0] instanceof Blob) {

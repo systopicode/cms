@@ -283,7 +283,7 @@ class Panel extends CmsPanel {
     /** The page behind informational lightboxes, including its current language. */
     public function currentViewHref(): string
     {
-        $query = array_filter(['id' => (int) ($this->state->id ?? 0), 'lang' => (string) $this->params->lang], static fn($value) => $value !== '' && $value !== 0);
+        $query = array_filter(['id' => (int) ($this->state->id ?? 0), 'lang' => (string) $this->params->lang, 'media' => (string) ($this->state->mediaView ?? '')], static fn($value) => $value !== '' && $value !== 0);
         return $this->href . ($query !== [] ? '?' . http_build_query($query) : '');
     }
 
@@ -466,6 +466,7 @@ class Panel extends CmsPanel {
 		$hadSearch = trim((string) ($this->state->cmsPageSearchstring ?? '')) !== '';
 		$idBefore = $this->state->id;
 		$this->checkIfPageChanged();
+		$this->checkMediaView();
 		// A page address names the page this answer shows; without one the
 		// tab still shows the page it had (the state is shared by all tabs).
 		$addressed = \http::get('id') !== NULL || \http::get('lang') !== NULL || \http::get('site') !== NULL;
@@ -597,6 +598,68 @@ class Panel extends CmsPanel {
 	}
 
 	/**
+	 * `?media=<group>` opens the Media Library list of the page in main
+	 * (media.tpl.php); a page address without it (`?id=`, the crumbs, the
+	 * tree) or a site closes it again. Other requests leave it as it is —
+	 * the file editor opens over it and returns to it.
+	 */
+	function checkMediaView(): void {
+		$before = $this->state->mediaView ?? NULL;
+		$asked = \http::get('media', NULL);
+		if (is_string($asked) && $asked !== '') {
+			$this->state->mediaView = $asked;
+		} elseif (\http::get('id') !== NULL || \http::get('site') !== NULL) {
+			$this->state->mediaView = NULL;
+		}
+		if (($this->state->mediaView ?? NULL) !== $before) {
+			$this->updateView('main');
+			$this->updateView('controls');
+			$this->updateView('mml');
+			$this->updateView('sidebar');
+		}
+	}
+
+	/**
+	 * The media group main shows as a list — NULL for the preview. Only a
+	 * group the library of this page has: an address with another one
+	 * (the page has no such group, or a group for other templates) shows
+	 * the first group there is.
+	 */
+	public function mediaViewGroup(): ?string {
+		$asked = $this->state->mediaView ?? NULL;
+		if ($asked === NULL || $this->page?->row === NULL || $this->editsSite()) {
+			return NULL;
+		}
+		$groups = array_keys($this->library);
+		if (in_array($asked, $groups, true)) {
+			return $asked;
+		}
+		return $groups[0] ?? NULL;
+	}
+
+	/** The address of the Media Library list of the page on screen. */
+	public function mediaViewHref(string $group): string {
+		return $this->href . '?' . http_build_query(['id' => (int) ($this->state->id ?? 0), 'media' => $group]);
+	}
+
+	/**
+	 * The panel of the list, while it is open (media/): Pages draws its
+	 * main, controls and sidebar instead of its own. NULL for the preview.
+	 */
+	public function mediaView(): ?\Systopic\System\Panels\PanelNode {
+		return $this->mediaViewGroup() !== NULL ? $this->child('media') : NULL;
+	}
+
+	/** The label of a media group, as the library shows it. */
+	public function mediaGroupLabel(string $group): string {
+		return (string) ($this->mediaGroups[$group]['label'] ?? match ($group) {
+			'unassigned' => 'unassigned (not displayed)',
+			self::TEXT_GROUP => 'In text',
+			default => $group,
+		});
+	}
+
+	/**
 	 * Another page is shown: every view that shows it is redrawn.
 	 *
 	 * Nothing to throw away — the tree and the page are keyed by the active
@@ -628,6 +691,7 @@ class Panel extends CmsPanel {
 					'cmsPageSearchResults' => '',
 					'treeMode' => 'normal',
 					'editSite' => NULL, // 'default' | 'new' while main shows the site editor without a node
+					'mediaView' => NULL, // a media group while main shows the Media Library list instead of the preview
 					'refreshPreview' => false, // the media editor was open; the preview is drawn again when it closes
 		];
 	}
