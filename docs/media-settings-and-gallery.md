@@ -13,6 +13,11 @@ Stand: 30. November 2026.
   Kopf: `Seite › Media Library › [Gruppe ▾]`. Einstieg: Listen-Knopf am
   Gruppentitel der Media Library im Pylon. Klick auf Vorschau/Dateiinfo wählt
   das Medium; die eigene Sidebar zeigt dessen Tags und Rechte.
+  Videos zeigen ihre **Dauer** in der Dateiinfo der Zeile und unter
+  „Details“ (Sidebar, Datei-Editor): `Media::$duration`, gelesen von
+  `Systopic\System\Media\VideoDuration` – MP4/M4V/MOV in PHP aus dem
+  Movie-Header (`moov/mvhd`, kein Binary, ~3 ms), andere Container per
+  ffprobe, wenn vorhanden.
 - **Galerie** (`Systopic\Cms\Media\Gallery`): eine Gruppe als Galerie gelesen,
   erstes Medium = Poster.
 

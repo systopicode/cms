@@ -29,5 +29,8 @@ if (!$isImageEditor) {
     <?php if (!$isImageEditor) { ?>
         <div><dt>Format</dt><dd><?= $e($format) ?></dd></div>
     <?php } ?>
+    <?php if (($duration = (new \Systopic\System\Tables\Medias\Media($row))->duration) !== null) { ?>
+        <div><dt>Duration</dt><dd><?= $e(\Systopic\System\Media\VideoDuration::format($duration)) ?><?= $duration >= 60 ? ' (' . $e(round($duration, 1)) . ' s)' : ' s' ?></dd></div>
+    <?php } ?>
     <div><dt>MIME-Type</dt><dd><?= $e($row->mimetype) ?></dd></div>
 </dl>

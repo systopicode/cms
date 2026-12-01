@@ -22,6 +22,7 @@ use Systopic\Cms\Queries\SettingTree\SettingTree;
 use Systopic\Cms\Queries\SettingValues\SettingValues;
 use Systopic\System\Media\GroupPolicy;
 use Systopic\System\Media\Presentation;
+use Systopic\System\Media\VideoDuration;
 
 $pages = $this->pages();
 $mediaGroup = $this->group;
@@ -186,6 +187,7 @@ $renderField = function (Definition $definition, SettingValues $values, int $nod
 								</span>
 								<div class="mediaFacts">
 									<b><span class="mediaKind"><?= $e($kindLabel($media?->type, $mime)) ?>:</span> <?= $e($label) ?></b>
+									<?php if ($media !== null && !$alias && ($duration = (new \Systopic\System\Tables\Medias\Media($media))->duration) !== null) { ?><small class="mediaDuration" title="<?= $e(round($duration, 2)) ?> s">Duration <?= $e(VideoDuration::format($duration)) ?><?= $duration < 60 ? ' s' : '' ?></small><?php } ?>
 									<?php if ($isPoster && count($entries) > 1) { ?><small class="mediaPosterNote"><b>Poster</b> · its settings apply to all media below that leave a field empty</small><?php } ?>
 									<?php if ($isPoster && $kind !== 'image') { ?><small class="mediaPosterWarning"><i class="cmsIcon cmsIcon-triangle-exclamation" aria-hidden="true"></i> The poster should be an image: it is the teaser of the gallery. Move an image to the top.</small><?php } ?>
 									<?php if ($alias) { ?><small>Alias of a file on another page — <a class="ajax" href="./?id=<?= (int) $entry['originalParentId'] ?>">edit it there</a>.</small><?php } ?>
