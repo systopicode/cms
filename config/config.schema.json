@@ -101,9 +101,9 @@
 			"properties": {
 				"groups": {
 					"title": "Media groups",
-					"description": "The places for files on a page (main, gallery …). File types: separated by commas, jpg, png, webp, svg, pdf, mp4, mp3 … Empty: every supported type. Templates: the templates that offer the group, separated by semicolons. Empty: every template. Existing files stay; the types count for uploads, replacements and moves from now on.",
+					"description": "The places for files on a page (main, gallery …). Edit a group to choose its allowed file types and the templates that offer it. Existing files stay in the library. File type restrictions apply to future uploads, replacements and moves.",
 					"type": "object",
-					"x-display": "table",
+					"x-display": "media-group-table",
 					"x-orderable": true,
 					"propertyNames": { "description": "The name of the group, as the templates use it: main, gallery …", "pattern": "^[a-z][a-zA-Z0-9]*$" },
 					"additionalProperties": {

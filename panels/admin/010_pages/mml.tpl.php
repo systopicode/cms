@@ -39,8 +39,12 @@ $listedGroup = $this->mediaViewGroup();
 				$mime = (string) ($media?->mimetype ?? '');
 				$type = (string) ($media?->type ?? '');
 				?>
-				<?php $faceForClass = $entry['alias'] ? ['mark' => false] : $this->tileFace($entry['media']); ?>
-				<li class="<?= !empty($faceForClass['mark']) ? 'is-mark' : '' ?>" <?= html::arrayToDataAttr([
+				<?php
+				$face = $this->tileFace($media);
+				$src = ($media !== null && ($entry['alias'] || !$face['mark'])) ? $this->thumbOf($media) : '';
+				$svgOriginal = in_array($mime, ['image/svg+xml', 'image/svg'], true) && str_contains($src, '/var/original/');
+				?>
+				<li class="<?= !$entry['alias'] && $face['mark'] ? 'is-mark' : '' ?><?= $svgOriginal ? ' is-svg-original' : '' ?>" <?= html::arrayToDataAttr([
 					'drag_type' => 'media', 'node_id' => $id, 'mml_node_id' => (int) $node->id,
 					// without a medium these stay off, as in the legacy markup
 					'media-extension' => GroupPolicy::extension($filename),
@@ -54,20 +58,19 @@ $listedGroup = $this->mediaViewGroup();
 					<?php if ($entry['alias']) {
 						?>
 						<a class='ajax' href='./?id=<?= (int) $entry['originalParentId'] ?>' title='Show original page: <?= $e($mediaLabel) ?>' aria-label='Show original page: <?= $e($mediaLabel) ?>'>
-							<img alt='<?= $e($mediaLabel) ?>' src='<?= $e($this->thumbOf($media)) ?>' data-broken='<?= $e($this->brokenIcon($media)) ?>'>
+							<img alt='<?= $e($mediaLabel) ?>' src='<?= $e($src) ?>' data-broken='<?= $e($this->brokenIcon($media)) ?>'>
 							<i class='cmsIcon cmsIcon-file-import'></i>
 						</a>
-					<?php } else {
-						$face = $this->tileFace($media);
-						$src = ($media === NULL || $face['mark']) ? '' : $this->thumbOf($media);
-						?>
+					<?php } else { ?>
 						<?php if (!$face['mark']) { ?>
 						<img alt='<?= $e($mediaLabel) ?>' src='<?= $e($src) ?>' data-broken='<?= $e($this->brokenIcon($media)) ?>'>
 						<?php } ?>
 						<i class='cmsIcon cmsIcon-<?= $e($face['icon']) ?> thumbType'></i>
 						<div class='thumbActions'>
-							<span class='thumbGrip' title='Drag'><span></span><span></span><span></span><span></span><span></span><span></span></span>
-							<button type='button' class='thumbMenu' data-cms-action data-on_click='mml/getMmlContextmenu' title='More: <?= $e($mediaLabel) ?>' aria-label='More actions: <?= $e($mediaLabel) ?>' aria-haspopup='menu' onmousedown='event.stopPropagation()' onpointerdown='event.stopPropagation()'><i class='cmsIcon cmsIcon-bars'></i></button>
+							<div class='thumbTools'>
+								<span class='thumbGrip' title='Drag'><span></span><span></span><span></span><span></span><span></span><span></span></span>
+								<button type='button' class='thumbMenu' data-cms-action data-on_click='mml/getMmlContextmenu' title='Actions: <?= $e($mediaLabel) ?>' aria-label='Actions: <?= $e($mediaLabel) ?>' aria-haspopup='menu' onmousedown='event.stopPropagation()' onpointerdown='event.stopPropagation()'><i class='cmsIcon cmsIcon-ellipsis' aria-hidden='true'></i></button>
+							</div>
 							<div class='thumbButtons'>
 								<a class='ajax' href='<?= $e($this->href . \Systopic\System\Media\Presentation::editorPath((int) $id, (string) ($media?->mimetype ?? ''), (string) ($media?->filename ?? ''), (string) ($media?->type ?? ''))) ?>' title='Edit: <?= $e($mediaLabel) ?>' aria-label='Edit: <?= $e($mediaLabel) ?>' onmousedown='event.stopPropagation()' onpointerdown='event.stopPropagation()'><i class='cmsIcon cmsIcon-pen'></i></a>
 								<label title='Replace' onmousedown='event.stopPropagation()' onpointerdown='event.stopPropagation()'>

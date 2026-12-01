@@ -559,6 +559,12 @@ body[data-page-share-picker] .mmlContent .mediaGroupInfo {
 body.cmsMobile:has(> .pageToolBox[data-page-tool="media"]:not([hidden])) > :is(.cmsSaveState.is-mobile, .draghelper) {
 	z-index: 21000;
 }
+/* The shared menu is mounted on body, above the mobile media sheet. */
+body.cmsMobile:has(> .pageToolBox[data-page-tool="media"]:not([hidden])) > ul.mediaContextMenu {
+    z-index: 21001;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+}
 body[data-page-share-picker] .mmlContent:not(:has([data-media-share-image="1"])) .sharePickerEmpty {
 	display: block;
 	padding-inline: var(--cmsInsetLeft) var(--cmsInsetRight);

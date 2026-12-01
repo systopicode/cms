@@ -259,7 +259,7 @@ document.addEventListener('pointerdown', function (event) {
 			if (!tile) return;
 			const {node_id, drag_type, mediaExtension, mediaShareImage} = tile.dataset;
 			setClipboard({node_id, drag_type, mediaExtension, mediaShareImage, token: String(Date.now()) + Math.random()});
-			announce('Copied to clipboard. Paste it into a text with the right mouse button.');
+			announce('Copied to clipboard.');
 		},
 		// … and "Replace": the file dialog of the tile's own replace input
 		replace(id) {

@@ -205,7 +205,11 @@ class Panel extends CmsPanel {
 		$mime = (string) $media->mimetype;
 		$filename = (string) $media->filename;
 		$folders = \Systopic\System\Tables\Medias\Files::idPath((int) $media->id);
-		if ($mime === 'image/svg+xml') {
+		if (in_array($mime, ['image/svg+xml', 'image/svg'], true)) {
+			$thumb = "var/formats/mmlThumb/$folders$filename.webp";
+			if (\fs::isFile(\fs::$siteRoot . $thumb) && \fs::filesize(\fs::$siteRoot . $thumb) > 0) {
+				return $siteRoot . $thumb . '?v=' . \fs::filemtime(\fs::$siteRoot . $thumb);
+			}
 			$original = "var/original/$folders$filename";
 			$made = @\fs::filemtime(\fs::$siteRoot . $original);
 			return $siteRoot . $original . ($made ? '?v=' . $made : '');
