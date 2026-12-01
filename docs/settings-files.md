@@ -230,6 +230,12 @@ nach.
   `tests/setting-files.php` ruft `Reconciler::run()` direkt auf.
 - Zeiten im Hinweis kommen aus `LocalTime`. Im CLI fehlt das Zeitzonen-Cookie,
   dort steht UTC.
+- **Hinweis-Kachel zerschossen** (Titel rutscht über die Liste, Datum fehlt):
+  `70_components.css` gibt jedem `h2` im Widget-Kopf `flex: 1 1 9rem`. In der
+  Spalte `.settingFileNoteTitle` wird daraus eine Höhe von 9rem, und der Kopf
+  hat eine feste Basis. Seit 2026-12-01 setzt `010_page/page.css` beides auf
+  `flex: 0 0 auto`. Wer im Widget-Kopf Titel untereinander stapelt, braucht
+  dasselbe.
 
 ## Prüfen
 
