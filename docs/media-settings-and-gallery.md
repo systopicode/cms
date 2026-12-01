@@ -123,7 +123,9 @@ eigenen Namen.
 - Gruppe `main` (jetzt auch `webp, mp4`): Poster + Galerie.
 - Media Settings (nur `main`): `duration` (Bilder: Anzeigedauer),
   `start_time` und `play_time` (Videos), `blend` (crossfade | through_black |
-  cut), `blend_time`, `motion` (Preset-Auswahl). Die Deklarationen stehen
+  cut), `blend_time`, `motion` (Preset-Auswahl), `align` (top | bottom |
+  left | right | center, leer = center: welche Kante sichtbar bleibt, wo
+  `cover` beschneidet). Die Deklarationen stehen
   zusätzlich in `config/settings/media.json` und entstehen daraus auf jeder
   Stage von selbst (`settings-files.md`). Ändern im Admin auf DEV, die Datei
   folgt.
@@ -152,6 +154,12 @@ eigenen Namen.
   keine Bewegung; Video ohne duration läuft ganz. Die Bewegung des Presets
   läuft über duration + Blende (Ken Burns), die Position wird so begrenzt,
   dass nie ein Rand sichtbar wird.
+- `align`: Das Template schreibt `data-align` an die Folie, `gallery.css`
+  setzt daraus `object-position` (wirkt auch in der CMS-Vorschau ohne JS).
+  Ein Zoom-Preset ohne Weg (`1 1.2`) zoomt auf die ausgerichtete Kante zu,
+  statt sie abzuschneiden; Presets mit Weg gehen ihren Weg. Steht nur das
+  Poster als Hintergrund (Header, Teaser), setzt sein `align` die
+  `background-position`.
 - Projektseite (`800_project`): Header zeigt die Galerie ohne Poster; gibt es
   nur das Poster, steht es wie bisher als Hintergrund. Die erste Folie wird
   serverseitig gerendert (auch die CMS-Vorschau, die kein Site-JS lädt, zeigt sie).
