@@ -163,6 +163,11 @@ eigenen Namen.
 - Projektseite (`800_project`): Header zeigt die Galerie ohne Poster; gibt es
   nur das Poster, steht es wie bisher als Hintergrund. Die erste Folie wird
   serverseitig gerendert (auch die CMS-Vorschau, die kein Site-JS lädt, zeigt sie).
+- Lesbarkeit der Headline über der Galerie: Page Setting
+  `project_header_background_opacity` (Zahl 0–100, leer/0 = kein Element).
+  Ab 1 legt `800_project` eine Fläche `.headlinePlate` hinter den Text,
+  über die ganze Breite und Höhe der Headline (samt Padding), weiß, bei `invert_project_header` schwarz (der Invert-Filter der Headline
+  dreht sie mit). CSS in `templates.css` (`div.headline`).
 - Projektliste (`810_project_onepager/filterResults`): Poster als Teaser,
   bei Hover lädt und spielt die Galerie (`data-gallery-lazy`, `funcs.js`).
 
