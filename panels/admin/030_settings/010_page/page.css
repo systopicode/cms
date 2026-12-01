@@ -232,6 +232,27 @@ body.settingDragging .cms .pageSettings tr.settingGroup.is-expanded:hover:not(.d
     gap: 0.6rem;
 }
 
+/* 70_components.css gives every widget header a fixed basis and its h2
+   `flex: 1 1 9rem`; in this column the basis is a height - the title grew
+   9rem tall and fell over the list below. */
+.cms .widget.settingFileNote > header{
+    flex: 0 0 auto;
+    padding-block: 0.75rem;
+}
+
+.cms .widget.settingFileNote > header .settingFileNoteTitle h2{
+    flex: 0 0 auto;
+}
+
+/* the body of the note keeps the card's inner margin */
+.settingFileNote > :is(p, ul){
+    padding-inline: var(--cmsCardPadding);
+}
+
+.settingFileNote > :is(p, ul):last-child{
+    padding-bottom: 0.9rem;
+}
+
 .settingFileNote > header > i{
     margin-top: 0.15rem;
     color: var(--cmsMainColor);
@@ -271,6 +292,6 @@ body.settingDragging .cms .pageSettings tr.settingGroup.is-expanded:hover:not(.d
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding-left: 1.1rem;
+    padding-left: calc(var(--cmsCardPadding) + 1.1rem);
     overflow-wrap: anywhere;
 }
