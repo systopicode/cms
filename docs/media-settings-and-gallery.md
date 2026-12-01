@@ -160,6 +160,13 @@ eigenen Namen.
 
 ## Fallen
 
+**Löschen schlug fehl, sobald ein Medium Settings oder Tags hatte**
+(`1451 … fk_cms_junctions_junction_node_id`). `Tables\Medias\Removal` löschte
+nur Crops und Node. Seit 2026-12-01 löscht es die Junctions und
+`tags_in_nodes` der Nodes mit. Kommt eine neue Tabelle dazu, die auf einen
+Media-Node zeigt, gehört sie in `Removal` (löschen) und in
+`Tables\Medias\Duplicate` (Burger-Menü der Kachel, kopiert sie mit).
+
 CSS und JS kommen nur aus den Ordnern des **ausgewählten** Panel-Pfads
 (`head.tpl.php`). Die Liste läuft unter der Adresse von Pages, ihr CSS liegt
 deshalb in `010_pages/pages.medialist.css`, nicht in `media/`.

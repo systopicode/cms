@@ -446,6 +446,24 @@ body.fileDrag .cms div.mmlContent .thumbActions *,
     color: var(--cmsMainColor);
 }
 
+/* The burger: the tile's menu (mml/contextmenu.tpl.php) - copy, duplicate, edit, replace … */
+.cms div.mmlContent ul li ul li:not(.upload) .thumbActions .thumbMenu {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: transparent;
+    color: #fff;
+}
+
+@media (any-pointer: coarse) {
+    .cms div.mmlContent ul li ul li:not(.upload) .thumbActions .thumbMenu {
+        width: 1.6rem;
+        height: 1.6rem;
+    }
+}
+
 /* The file input would otherwise cover the whole tile (div.mmlContent input). */
 .cms div.mmlContent .thumbActions input[type="file"] {
     position: absolute;

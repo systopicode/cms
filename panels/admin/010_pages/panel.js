@@ -246,10 +246,27 @@ document.addEventListener('pointerdown', function (event) {
 		if (clipboard && clipboard.token === token) setClipboard(null);
 	}
 	window.consumePagesMediaClipboard = consumeClipboard;
+	// The tile of the library by its own node (an alias tile names its original as node_id).
+	const tileOf = id => document.querySelector(tileSelector + '[data-mml_node_id="' + CSS.escape(String(id)) + '"]');
 	sys.pagesMedia = {
 		pick,
 		paste: (target, range) => insert(clipboard, target, range, true),
-		hasClipboard: () => !!clipboard
+		hasClipboard: () => !!clipboard,
+		// The menu of a tile (mml/contextmenu.tpl.php): "Copy to clipboard"
+		copy(id) {
+			const tile = tileOf(id);
+			window.closeAllMenus?.();
+			if (!tile) return;
+			const {node_id, drag_type, mediaExtension, mediaShareImage} = tile.dataset;
+			setClipboard({node_id, drag_type, mediaExtension, mediaShareImage, token: String(Date.now()) + Math.random()});
+			announce('Copied to clipboard. Paste it into a text with the right mouse button.');
+		},
+		// … and "Replace": the file dialog of the tile's own replace input
+		replace(id) {
+			const input = tileOf(id)?.querySelector('input[type="file"]');
+			window.closeAllMenus?.();
+			input?.click();
+		}
 	};
 
 	document.addEventListener('cms-media-hold', event => {

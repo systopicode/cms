@@ -16,6 +16,7 @@ use Systopic\System\Media\GroupPolicy;
 use Systopic\Cms\Pages\PageAccess;
 use Systopic\System\Tables\Medias\Operator as MediaOperator;
 use Systopic\System\Tables\Medias\Removal as MediaRemoval;
+use Systopic\System\Tables\Medias\Duplicate as MediaDuplicate;
 
 /** @var \Systopic\Cms\Panels\Root\Admin\Pages\Panel $pages */
 $pages = $this->parent;
@@ -106,6 +107,18 @@ switch ($this->action) {
 			MediaRemoval::remove($pages->scope, $media);
 		}
 		client::callFunction('closeAllMenus');
+		$pages->updateView('mml');
+		$pages->updateView('main');
+		break;
+
+	case 'duplicateMedia':       // a 1:1 copy, right after the medium (Tables\Medias\Duplicate)
+		$media = $pages->mediaOfNode((int) http::get('node_id'));
+		$parentId = (int) ($media?->node?->relationId('parentNode') ?? 0);
+		client::callFunction('closeAllMenus');
+		if ($media === NULL || $parentId < 1 || PageAccess::refuses($media->node, $pages->nodeFor($parentId))) {
+			break;
+		}
+		MediaDuplicate::of($pages->scope, $media, $pages->userId());
 		$pages->updateView('mml');
 		$pages->updateView('main');
 		break;
