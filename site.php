@@ -13,7 +13,7 @@
  * happening, exactly as PanelNavigator does.
  *
  * Branches, in order:
- *   PUT / renderStyle=none → commands only, no re-render
+ *   action PUT / renderStyle=none → commands only; relay invalidation PUT → diff
  *   OUTPUT_FORMAT=json   → CLI/JSON probe of the layer tree
  *   AJAX GET             → diff render + updateDocument
  *   else                 → full HTML + layer data for adoption and later diffs
@@ -162,8 +162,14 @@ $renderDocument = static function () use ($pageNav): void {
 	}
 };
 
-if (http::$method === 'PUT' || $renderStyle === 'none') {
-	// Commands only — PUT and explicit action-only responses keep the page.
+// A relay refresh is a read of the current page, carried in a PUT so its
+// invalidation list reaches Dependencies. Real actions remain commands-only.
+$relayRefresh = http::$method === 'PUT'
+    && ($action === null || $action === '')
+    && \Systopic\System\Dom\Dependencies::changed() !== [];
+
+if ((http::$method === 'PUT' && !$relayRefresh) || $renderStyle === 'none') {
+	// Commands only — action PUTs and explicit action-only responses keep the page.
 	scripttime('render off -- begin flushresponse');
 	header('Content-type: application/json');
 	echo json_encode(client::flushResponse());
@@ -191,7 +197,7 @@ if (http::$method === 'PUT' || $renderStyle === 'none') {
 	if (class_exists(\systopic\debug\sysdebug::class, false)) {
 		\systopic\debug\sysdebug::setAppResponse($jsonResponse);
 	}
-} elseif (http::ajax() && http::$method === 'GET') {
+} elseif (http::ajax() && (http::$method === 'GET' || $relayRefresh)) {
 	scripttime('begin render diff');
 	$pageNav->beginDiff();
 	$renderDocument();
