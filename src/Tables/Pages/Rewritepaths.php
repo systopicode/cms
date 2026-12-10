@@ -157,7 +157,7 @@ final class Rewritepaths
             // a page of another site is addressed on that site's host.
             $site = $this->addressSite;
             $root = $site === NodeSite::currentSiteNodeId() ? $this->params->root : NodeSite::linkRoot($site);
-            return $root . $this->path . $this->appendix;
+            return \Systopic\System\Http\Sources::page((int) $this->page->node->id, $root . $this->path . $this->appendix);
         }
     }
 
@@ -166,7 +166,7 @@ final class Rewritepaths
         get {
             $site = $this->addressSite;
             $root = $site === NodeSite::currentSiteNodeId() ? $this->params->siteUrl : NodeSite::hrefRoot($site);
-            return $root . $this->path . $this->appendix;
+            return \Systopic\System\Http\Sources::page((int) $this->page->node->id, $root . $this->path . $this->appendix);
         }
     }
 
