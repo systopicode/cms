@@ -451,15 +451,35 @@ class PageNavigator
             $active->markOpened($node);
             $active->setTemplateFile($hit?->file, $node);
 
+            // One caller opens the same view for several nodes (eachChild(…, 'main'),
+            // withPage() per box, its own openView('main') next to them): under
+            // caller + view alone they all share one entry and the last one wins,
+            // so every other one met a foreign reference and came out as `new`.
+            // The opened node tells them apart — as `#name` does for the children
+            // of eachChild in the PanelNavigator. The plain entry of createLayer()
+            // stays: a failed open (cancel) has no node and finds the slot by it.
+            // An open without a view name stays unregistered and always `new`,
+            // as before (menu walks: their html depends on what is selected).
+            $caller = end($this->nodeStack) ?: $node;
+            $view   = self::viewOf($args);
+            $byNode = $view === '' ? '' : $view . '#' . $node->getAddress();
+            if ($byNode !== '') {
+                $this->layerTree->registerReference($caller, $byNode, $active);
+            }
+
             if ($this->domRenderer->checkMode(['diff'])) {
-                $caller   = end($this->nodeStack) ?: $node;
-                $refLayer = $this->getRefLayer($args, $caller);
+                $refLayer = $this->layerTree->getReference($caller, $byNode);
                 $this->domRenderer->addReference($refLayer, $active, $this->tree);
             }
         }
         $this->layerTree->addSlice();
 
         return true;
+    }
+
+    private static function viewOf(array $args): string
+    {
+        return is_string($args[0] ?? null) ? $args[0] : '';
     }
 
     /**
