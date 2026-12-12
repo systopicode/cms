@@ -65,12 +65,13 @@ try {
  await navigation.goto('https://tree.test/?id=1');
  await navigation.evaluate(()=>{window.sys={onDocumentReady(){},core:{server:{revealScroll(el,top){el.scrollTop=top;}}}};});
  await navigation.addScriptTag({content:await read('../panels/admin/010_pages/pages.js')});
- await navigation.evaluate(()=>{history.pushState({},'', '?id=20');onAfterHisotryPush();});await navigation.waitForTimeout(100);
- assert.ok(await navigation.locator('div.tree').evaluate(e=>e.scrollTop)>0,'local selection reaches actual selected row');
+ await navigation.evaluate(()=>{history.pushState({},'', '?id=20');onAfterHisotryPush();});
+ await navigation.waitForFunction(()=>document.querySelector('div.tree').scrollTop>0);
  await navigation.locator('div.tree').evaluate(e=>e.scrollTop=0);await navigation.evaluate(()=>onAfterHisotryPush());await navigation.waitForTimeout(100);
  assert.equal(await navigation.locator('div.tree').evaluate(e=>e.scrollTop),0,'same selection keeps independent scroll position');
  await navigation.evaluate(()=>{history.pushState({},'', '?id=1');onAfterHisotryPush();});await navigation.waitForTimeout(100);
  assert.equal(await navigation.locator('div.tree').evaluate(e=>e.scrollTop),0,'a visible selection does not scroll');
+ await navigation.evaluate(()=>scrollTree('instant','unrecognised"]'));
  await navigation.close();
  console.log('ok: remote updates keep local tree state; touch drop carries distinct source and target');
 } finally {await browser.close();}

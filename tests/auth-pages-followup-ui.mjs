@@ -15,14 +15,14 @@ try {
   assert.equal(await page.locator('[data-code-form]').isVisible(),true,'failed code stays in manual entry '+width);
   assert.equal(await page.locator('[data-qr-host]').isVisible(),false,'camera remains hidden '+width);
   assert.equal(await page.locator('[name=code]').inputValue(),'ZZZZ-ZZZZ');
-  await page.addScriptTag({content:(await fs.readFile('../system/public/js/gui/qr-scan.js','utf8')).replace('window.QrScan = { start: start, stop: stop };','window.QrScan = { start: start, stop: stop, testTake:take };')});
+  await page.addScriptTag({content:(await fs.readFile('../system/public/js/gui/qr-scan.js','utf8')).replace('window.QrScan = {','window.QrScan = { testTake: take,')});
   await page.evaluate(()=>{window.settings={siteRoot:'/'};window.validQr=true;window.sys={core:{server:{call:function(){this.send=()=>({done:fn=>{queueMicrotask(()=>fn({valid:validQr}));return {fail:()=>{}};}});}}}};});
   await page.evaluate(()=>{window.submitted=0;document.querySelector('[data-code-form]').addEventListener('submit',e=>{e.preventDefault();submitted++})});
   assert.equal(await page.evaluate(()=>QrScan.testTake(document.querySelector('[data-qr-host]'),'https://example.org/foreign')),false);
   assert.equal(await page.evaluate(()=>QrScan.testTake(document.querySelector('[data-qr-host]'),'https://dev.local/?code=ZZZZ-ZZZZ')),true);
   // Validation resolves asynchronously before submitting the typed code.
   await page.waitForFunction(()=>submitted===1);
-  await page.evaluate(()=>{window.validQr=false;QrScan.testTake(document.querySelector('[data-qr-host]'),'https://other.local/?screen=ZZZZ-ZZZZ')});
+  await page.evaluate(()=>{window.validQr=false;QrScan.testTake(document.querySelector('[data-qr-host]'),'https://other.local/?deviceCode=ZZZZ-ZZZZ')});
   await page.waitForFunction(()=>document.querySelector('[data-qr-msg]').textContent.includes('expired'));
   assert.equal(await page.evaluate(()=>submitted),1,'expired or other-instance QR never navigates');
   await page.setContent(`<style>${css}</style><body class=cms><div class="cms pylon"><footer class="resizeMML is-empty" style="height:300px;max-height:300px;background:red"><div class=mml>Library</div></footer></div><aside class="cms collapsed" style="flex:0 0 0px"><a class=sidebarFlag><i>›</i></a></aside><div class=authCard><div class=authSuccess><p class=authLead data-success-name>Welcome</p><p class=authWait>Timer</p></div></div></body>`);

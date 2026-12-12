@@ -58,14 +58,8 @@ final class Model extends TableRow
     }
 
     /**
-     * The path itself — and the widest column in the installation that still
-     * carries a **full** index: 1022 × 3 bytes (utf8mb3) = 3066, six bytes
-     * under InnoDB's 3072-byte limit.
-     *
-     * That margin is worth knowing about. Convert this table to utf8mb4 — the
-     * server default here — and the same 1022 characters become 4088 bytes,
-     * past the limit, and the index can no longer be created. The conversion
-     * fails with an error that does not obviously point at the charset.
+     * The full path fits in 1022 characters. New MySQL tables use a prefix
+     * for the non-unique lookup index so the column can use utf8mb4.
      */
     #[Col(length: 1022, index: Index::Plain)]
     public ?string $string {

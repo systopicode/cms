@@ -66,7 +66,7 @@ function onAfterHisotryPush(url) {
  */
 function scrollTree(running = 'instant', id = false, magick = true) {
 	var activeElement = id
-		? document.querySelector('.cms ul.tree li[data-node_id="' + id + '"]')
+		? document.querySelector('.cms ul.tree li[data-node_id="' + CSS.escape(id) + '"]')
 		: document.querySelector('.cms ul.tree li.active');
 	if (!activeElement) {
 		return;
