@@ -6,23 +6,28 @@ const css=(await Promise.all((await fs.readdir(system+'public/css')).filter(n=>n
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try {
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const pageFeedback=page.locator('body > footer.cmsStatusbar .cmsSaveState');
+ const dialogFeedback=id=>page.locator(`#${id} > section > footer.cmsDialogStatus .cmsSaveState`);
  await page.setContent(`<style>${css}</style><body class=cms><main><div class="cms pylon"><nav>Tree</nav><footer class="resizeMML is-empty" style="max-height:300px"><div class="cms mml mml-empty">Library</div></footer></div><div class=cmsPreview><form class=ajax><input id=pagefield data-on_blur=save value=before></form></div></main><footer class=cmsStatusbar><span class=cmsSaveState hidden></span><span class=cmsStatusInfo>Page modified</span></footer></body>`);
  await page.locator('footer.cmsStatusbar').evaluate(e=>e.remove());
  await page.evaluate(()=>{window.$=()=>({keydown(){}});window.confirm=()=>false;});await page.addScriptTag({path:system+'public/js/gui/ui.js'});
  await page.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<footer class=cmsStatusbar><span class=cmsSaveState hidden></span><span class=cmsStatusInfo>Page modified</span></footer>'));
  await page.waitForFunction(()=>document.querySelector('footer.cmsStatusbar .cmsSaveState')); 
  assert.equal(await page.locator('footer.resizeMML').evaluate(e=>e.getBoundingClientRect().height),0);
- await page.locator('#pagefield').fill('Unsaved page');assert.ok(await page.locator('.cmsSaveState').isVisible());
+ await page.locator('#pagefield').fill('Unsaved page');assert.ok(await pageFeedback.isVisible());
  await page.evaluate(()=>{document.body.insertAdjacentHTML('beforeend','<div class="cms cmslightbox" id=box><section><header><h1>Dialog</h1><button aria-label="Download"><i class="cmsIcon cmsIcon-download"></i></button><button aria-label="Close" data-box-close><i class="cmsIcon cmsIcon-xmark"></i></button></header><main><nav role=tablist><button role=tab>Tab</button></nav><form class=ajax><input id=dialogfield data-on_blur=save value=before></form></main></section></div>');});
  await page.waitForFunction(()=>document.body.classList.contains('cms-dialog-open'));
- assert.equal(await page.locator('.cmsSaveState').isVisible(),false,'page dirty status is not claimed by the dialog');
+ await dialogFeedback('box').waitFor({state:'attached'});
+ assert.equal(await pageFeedback.isVisible(),false,'page dirty status is hidden while the dialog is open');
+ assert.equal(await dialogFeedback('box').isVisible(),false,'page dirty status is not claimed by the dialog');
  assert.equal(await page.locator('.cmsStatusInfo').isVisible(),false,'underlying page status is hidden');
- await page.locator('#dialogfield').fill('Unsaved dialog');assert.ok(await page.locator('.cmsSaveState').isVisible(),'dialog edits retain contextual feedback');
+ await page.locator('#dialogfield').fill('Unsaved dialog');assert.ok(await dialogFeedback('box').isVisible(),'dialog edits retain contextual feedback');
  await page.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<div class="cms cmslightbox" id=nested><section><header><h1>Nested info</h1><button data-box-close>Close</button></header></section></div>'));
- await page.waitForFunction(()=>document.querySelector('.cmsSaveState').hidden);
- await page.waitForFunction(()=>document.querySelector('#nested > footer.cmsStatusbar'));
- assert.ok(await page.locator('footer.cmsStatusbar').isVisible());
- await page.locator('#nested').evaluate(e=>e.remove());await page.waitForFunction(()=>!document.querySelector('.cmsSaveState').hidden);
+ await dialogFeedback('nested').waitFor({state:'attached'});
+ assert.equal(await dialogFeedback('nested').isVisible(),false,'a second dialog starts without the first dialog’s dirty message');
+ await page.locator('#nested').evaluate(e=>e.remove());
+ await page.locator('#dialogfield').focus();
+ await dialogFeedback('box').waitFor();
  assert.ok(await page.evaluate(()=>cmsFeedback.hasChanges()),'hiding status never discards dirty data');
  await page.locator('#dialogfield').press('Shift+Tab');
  assert.notEqual(await page.locator('[role=tab]').evaluate(e=>getComputedStyle(e).borderRadius),'0px');
@@ -37,20 +42,20 @@ try {
  assert.ok(await page.locator('.cmsStatusInfo').isVisible());
  assert.equal(await page.locator('footer.resizeMML').evaluate(e=>e.getBoundingClientRect().height),300);
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.mml').evaluate(e=>getComputedStyle(e).animationName),'none');
- // Native modal top layers must carry the entire existing statusbar.
+ // Native modals own their feedback while the page keeps its own statusbar.
  await page.evaluate(()=>{const d=document.createElement('dialog');d.className='cmslightbox';d.id='native';d.innerHTML='<section><header><h1>Native</h1><button data-box-close>Close</button></header></section>';document.body.append(d);d.showModal();});
- await page.waitForFunction(()=>document.querySelector('#native > footer.cmsStatusbar'));
+ await dialogFeedback('native').waitFor({state:'attached'});
  await page.evaluate(()=>{const d=document.createElement('dialog');d.className='cmslightbox';d.id='native2';d.innerHTML='<section><header><h1>Second</h1><button data-box-close>Close</button></header></section>';document.body.append(d);d.showModal();});
- await page.waitForFunction(()=>document.querySelector('#native2 > footer.cmsStatusbar'));
- assert.ok(await page.locator('footer.cmsStatusbar').isVisible(),'whole statusbar stays visible above second native modal');
- await page.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<footer class="cmsStatusbar" data-fresh><span class="cmsSaveState" hidden></span><span class="cmsStatusInfo">Fresh render</span></footer>'));
- await page.waitForFunction(()=>document.querySelectorAll('footer.cmsStatusbar').length===1);
- assert.equal(await page.locator('#native2 > footer.cmsStatusbar[data-fresh]').count(),1,'fresh rendered footer replaces the parked footer without duplicates');
+ await dialogFeedback('native2').waitFor({state:'attached'});
+ assert.equal(await page.locator('body > footer.cmsStatusbar').count(),1);
+ await page.evaluate(()=>{document.querySelector('body > footer.cmsStatusbar').outerHTML='<footer class="cmsStatusbar" data-fresh><span class="cmsSaveState" hidden></span><span class="cmsStatusInfo">Fresh render</span></footer>';});
+ assert.equal(await page.locator('body > footer.cmsStatusbar[data-fresh]').count(),1,'fresh page footer stays on the page');
+ assert.equal(await dialogFeedback('native2').count(),1,'fresh page footer preserves the modal’s separate feedback');
  await page.screenshot({path:'/private/tmp/fluxo-block2-nested-status.png'});
  await page.evaluate(()=>document.querySelector('#native2').close());
- await page.waitForFunction(()=>document.querySelector('#native > footer.cmsStatusbar'));
+ await dialogFeedback('native').waitFor({state:'attached'});
  await page.evaluate(()=>document.querySelector('#native').close());
- await page.waitForFunction(()=>document.querySelector('body > footer.cmsStatusbar'));
+ await page.locator('body > footer.cmsStatusbar .cmsStatusInfo').waitFor();
  assert.deepEqual(errors,[]);
  console.log('ok: complete MML hide/reveal/reduced motion; nested dialog status context preserves dirty data; rounded close and tab focus');
 }finally{await browser.close();}
