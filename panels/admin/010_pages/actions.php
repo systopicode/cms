@@ -262,6 +262,7 @@ switch ($this->action) {
         if ($this->actionSite) {
             try {
                 $name = $this->actionSite->name;
+                if (!\Systopic\System\Auth\Approval::confirmed('pages.removeSite',['site'=>$name])) break;
                 \Systopic\Cms\Pages\Sites\SiteRegistry::remove($this->scope, $this->actionSite);
                 message::confirm("Site $name removed. The sites/$name/ directory has been retained.");
                 http::redirect('./?site=default');
@@ -502,6 +503,7 @@ switch ($this->action) {
         if ($page?->row === null || PageAccess::refusesEdit($page)) {
             break;
         }
+        if (!\Systopic\System\Auth\Approval::confirmed('pages.'.$this->action,['node'=>(int)$page->id,'page'=>(int)$page->row->id])) break;
         $page->row->isPublished = $this->action === 'publish';
         $savePage($page->row);
         $this->updateView('tree');
@@ -511,6 +513,7 @@ switch ($this->action) {
     case 'publishAll':
     case 'unPublishAll':
         $nodeId = (int) http::get('id', http::dataset('node_id', $this->state->id));
+        if (!\Systopic\System\Auth\Approval::confirmed('pages.'.$this->action,['branch'=>$nodeId])) break;
         [$count, $skipped] = $this->publishBranch($nodeId, $this->action === 'publishAll');
         message::confirm("$count page(s) " . ($this->action === 'publishAll' ? 'published' : 'unpublished'));
         if ($skipped > 0) {
@@ -538,6 +541,7 @@ switch ($this->action) {
         }
         $page = $this->pageFor($nodeId);
         $parentId = $page?->node->relationId('parentNode');
+        if (!\Systopic\System\Auth\Approval::confirmed('pages.deletePage',['node'=>$nodeId])) break;
         $trashed = $this->trashPage($nodeId);
         $this->updateView('controls');
         $this->child('sidebar')?->updateView('main');

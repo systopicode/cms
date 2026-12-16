@@ -21,6 +21,8 @@ switch ($this->action) {
 	case 'emptyTrash':
 		$trashed = $this->trashed;
 		$ids = $this->action === 'deleteNode' ? [(int) \http::dataset('node_id')] : array_keys($trashed);
+        if (!\Systopic\System\Auth\Approval::confirmed('pages.'.$this->action,
+            ['count'=>count($ids),'nodes'=>array_slice($ids,0,20),'selection'=>hash('sha256',json_encode($ids))])) break;
 		$titles = array_map(fn(int $id): string => $this->pageTitle($trashed[$id]['pages'] ?? []), $ids);
 		$gone = [];
 		foreach ($ids as $i => $nodeId) {
