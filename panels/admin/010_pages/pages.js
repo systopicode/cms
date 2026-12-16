@@ -97,12 +97,22 @@ function scrollTree(running = 'instant', id = false, magick = true) {
     else scroller.scrollTop = top;
 }
 
+function focusPageSignage() {
+    var properties = document.querySelector('header.cmsMobileEditHeader [data-cms-properties]');
+    if (properties && !properties.hidden && !document.querySelector('[data-page-tool="properties"]')) properties.click();
+    focusPageSection('signage');
+}
+
 function focusPageRelations(part = '') {
+    focusPageSection('relations', part);
+}
+
+function focusPageSection(name, part = '') {
     // Let the updated panel and its flex layout settle before measuring.
     requestAnimationFrame(function () { requestAnimationFrame(function () {
         var editor = document.querySelector('main > .content');
         if (editor) editor.dataset.cmsProperties = 'true';
-        var section = document.querySelector('aside.cms details[data-section="relations"]');
+        var section = document.querySelector('aside.cms details[data-section="' + name + '"]');
         if (!section) return;
         section.open = true;
         var target = part === 'aliases' ? section.querySelector('[data-relation-section="aliases"]') || section : section;

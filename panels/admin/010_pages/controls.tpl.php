@@ -43,6 +43,9 @@ $title = $page?->label->plain ?? '';
 			<?php } else { ?>
 				<i class="cmsIcon cmsIcon-lock pageTitleLock" title="Read only: you may not change this page"></i>
 			<?php } ?>
+            <?php if ($page->row && !$page->node->isTrashed && method_exists(\Systopic\Signage\Gui\PageLinks::class, 'header')) {
+                echo \Systopic\Signage\Gui\PageLinks::header(\Systopic\Signage\Gui\PageLinks::index($this->scope)[(int) $page->id] ?? []);
+            } ?>
             <?php if ($page->isAlias) { ?>
                 <button type="button" class="button transparent icononly cmsRelationNotice alias" data-on_click="sidebar/showRelations" title="Alias: open original and connections" aria-label="Alias: open original and connections"><i class="cmsIcon cmsIcon-file-import"></i></button>
             <?php } ?>

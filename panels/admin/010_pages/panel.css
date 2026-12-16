@@ -752,5 +752,44 @@ aside.cms .templateSettingSection[open] > summary > .cmsIcon {
 }
 .mediaDetails .mediaUsage .relationLink > i { flex:none; width:1rem; color:var(--cmsMuted); text-align:center; }
 
-.pageScreens section{border-top:1px solid var(--cmsLine);padding:.65rem 0}
-.pageScreens .sideAction{white-space:normal;height:auto;min-height:2rem}
+header.cms .pageTitleRow .pageSignage {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    flex: none;
+    padding: .3rem .6rem;
+    min-height: 1.85rem;
+    margin: 0 0 0 .25rem;
+    border: 1px solid var(--cmsLineStrong);
+    border-radius: var(--cmsRadius);
+    color: var(--cmsTextColor);
+    background: transparent;
+    font: 600 .8rem/1.3 var(--cmsFont);
+    cursor: pointer;
+    white-space: nowrap;
+}
+header.cms .pageTitleRow .pageSignage:hover { background: var(--cmsButtonBg); }
+.pageSignage::after {
+    content: "";
+    width: .56rem;
+    height: .56rem;
+    border-radius: 50%;
+    background: var(--cmsWarning);
+}
+.pageSignage[data-tone="ok"]::after { background: var(--cmsSuccess); }
+.pageSignage[data-tone="error"]::after { background: var(--cmsError); }
+.pageHead:has(.pageSignage) { container-type: inline-size; }
+@container (max-width: 24rem) {
+    header.cms .pageTitleRow .pageSignage { margin-left: 0; padding: .25rem; gap: .22rem; }
+    .pageSignage span { display: none; }
+}
+@media (pointer:coarse) {
+    header.cms .pageTitleRow .pageSignage { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; }
+}
+aside.cms .sidebarItem > .publishingSummary { padding: 0; }
+.pageScreens { overflow-wrap: anywhere; }
+.pageScreens .pageScreenHeader { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.pageScreens section { border-top: 1px solid var(--cmsLine); margin-top: .5rem; padding-top: .75rem; }
+.pageScreens .pageScreenPlayer { margin: .75rem 0; line-height: 1.5; }
+.pageScreens .pageScreenNotice { color: var(--cmsMuted); margin: .75rem 0 .5rem; }
+.pageScreens .sideAction { white-space: normal; height: auto; min-height: 2.4rem; line-height: 1.3; }

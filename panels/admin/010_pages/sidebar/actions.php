@@ -49,6 +49,17 @@ if (in_array($this->action, ['showRelations', 'searchRelations', 'chooseRelation
 }
 
 switch ($this->action) {
+    case 'showSignage':
+        $pages->updateView('controls');
+        if ($this->signageGroups()) {
+            $this->state->sidebarGroup = 'publishing';
+            $this->state->sidebarCollapsed = false;
+            $this->child('publishing')->child('signage')->state->open = true;
+            client::callFunction('focusPageSignage', []);
+        }
+        $this->updateView('main');
+        break;
+
     case 'publishSignage':
         if (\http::method() !== 'PUT' || !class_exists(\Systopic\Signage\Gui\PageLinks::class)
             || !\Systopic\Signage\Gui\Publication::allowed() || !$row || !$page
@@ -62,6 +73,7 @@ switch ($this->action) {
         } else {
             \Systopic\Signage\Gui\Publication::run($pages->scope, $linked[0]->server, true);
         }
+        $pages->updateView('controls');
         $this->updateView('main');
         break;
 

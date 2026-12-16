@@ -27,7 +27,7 @@ class Panel extends CmsPanel {
 	public const GROUPS = ['content' => 'Content', 'seo' => 'SEO & AI', 'publishing' => 'Publishing'];
 
 	/** Section labels that are not just the name. */
-	public const LABELS = ['urls' => 'URLs', 'publishing' => 'Release', 'relations' => 'Aliases & Redirects', 'search' => 'Search and AI'];
+	public const LABELS = ['urls' => 'URLs', 'publishing' => 'Page release', 'signage' => 'Signage', 'relations' => 'Aliases & Redirects', 'search' => 'Search and AI'];
 
 	/** The sidebar itself - from a group or a section, too. */
 	public function sidebar(): self {
@@ -100,6 +100,12 @@ class Panel extends CmsPanel {
 		return $groups;
 	}
 
+    public function signageGroups(): array {
+        $page = $this->pages()->page ?? null;
+        if (!$page?->row || $page->node->isTrashed || !class_exists(\Systopic\Signage\Gui\PageLinks::class)) return [];
+        return \Systopic\Signage\Gui\PageLinks::index($this->pages()->scope)[(int) $page->id] ?? [];
+    }
+
 	/**
 	 * The folds of a group, in folder order.
 	 *
@@ -108,6 +114,7 @@ class Panel extends CmsPanel {
 	public function sections(): array {
 		$sections = [];
 		for ($child = $this->firstChild; $child !== null; $child = $child->next) {
+			if ($child->name === 'signage' && !$this->signageGroups()) continue;
 			$sections[] = $child;
 		}
 		return $sections;
