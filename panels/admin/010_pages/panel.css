@@ -751,3 +751,6 @@ aside.cms .templateSettingSection[open] > summary > .cmsIcon {
     font-weight:500;
 }
 .mediaDetails .mediaUsage .relationLink > i { flex:none; width:1rem; color:var(--cmsMuted); text-align:center; }
+
+.pageScreens section{border-top:1px solid var(--cmsLine);padding:.65rem 0}
+.pageScreens .sideAction{white-space:normal;height:auto;min-height:2rem}

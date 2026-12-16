@@ -49,6 +49,22 @@ if (in_array($this->action, ['showRelations', 'searchRelations', 'chooseRelation
 }
 
 switch ($this->action) {
+    case 'publishSignage':
+        if (\http::method() !== 'PUT' || !class_exists(\Systopic\Signage\Gui\PageLinks::class)
+            || !\Systopic\Signage\Gui\Publication::allowed() || !$row || !$page
+            || (int) \http::dataset('node_id') !== (int) $page->id || PageAccess::refusesEdit($page)) break;
+        $serverId = (int) \http::dataset('server_id');
+        $linked = \Systopic\Signage\Gui\PageLinks::index($pages->scope)[(int) $page->id][$serverId] ?? [];
+        $public = \Systopic\Cms\Pages\PublishingState::of(true, (bool) $page->node->isTrashed,
+            (bool) $row->isPublished, $row->startPublishing, $row->endPublishing);
+        if (!$linked || !$public['public']) {
+            \message::error('Check the page release and player assignment before publishing.');
+        } else {
+            \Systopic\Signage\Gui\Publication::run($pages->scope, $linked[0]->server, true);
+        }
+        $this->updateView('main');
+        break;
+
 	case 'showGroup':
 		$this->state->sidebarGroup = http::dataset('group');
 		$this->state->sidebarCollapsed = false;

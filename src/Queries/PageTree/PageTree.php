@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Systopic\Cms\Queries\PageTree;
 
 use Stringable;
+use Systopic\Signage\Gui\PageLinks;
 use Systopic\Cms\Pages\PageAccess;
 use Systopic\System\Auth\Session;
 use Systopic\System\Queries\UserAdmin\UserAdmin;
@@ -295,16 +296,17 @@ final class PageTree implements Stringable
     {
         $this->build();
         $html = '';
+        $screens = class_exists(PageLinks::class) ? PageLinks::index($this->scope) : [];
         foreach (($this->levels[0] ?? null)?->nodes() ?? [] as $node) {
             $entry = $this->rendered[$node->id] ?? null;
             if ($entry !== null) {
-                $html .= $this->renderNode($entry, $this->rootIds[0] ?? 0);
+                $html .= $this->renderNode($entry, $this->rootIds[0] ?? 0, $screens);
             }
         }
         return "<ul class='tree' data-page_language_iso='{$this->params->lang}'>" . $html . '</ul>';
     }
 
-    private function renderNode(PageTreeNode $entry, int $parentId): string
+    private function renderNode(PageTreeNode $entry, int $parentId, array $screens): string
     {
         $id = $entry->id;
         $hasChildren = $entry->hasChildren;
@@ -316,7 +318,7 @@ final class PageTree implements Stringable
             foreach ($level?->childrenOf($entry->node) ?? [] as $child) {
                 $childEntry = $this->rendered[$child->id] ?? null;
                 if ($childEntry !== null) {
-                    $below .= $this->renderNode($childEntry, $id);
+                    $below .= $this->renderNode($childEntry, $id, $screens);
                 }
             }
             if ($below !== '') {
@@ -343,6 +345,7 @@ final class PageTree implements Stringable
         $html .= $this->foldIcon($id, $hasChildren, $open);
         $html .= $this->aliasIcon($entry);
         $html .= $this->label($entry);
+        if (isset($screens[$id]) && !$entry->edit) $html .= PageLinks::icon($screens[$id]);
         $html .= $this->aclIcons($entry, $may);
         $html .= $this->referenceIcons($entry, $may);
         $html .= $menu;
