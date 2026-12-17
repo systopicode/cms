@@ -763,6 +763,10 @@ class Panel extends CmsPanel {
             $nodeId, $lang ?? $page->language, $field, hash('sha256', (string) $saved), $changed,
             $changed ? \Systopic\Cms\Pages\FieldVersion::modified($page->row) : null,
         ]);
+        if ($changed && $nodeId !== ($this->page->id ?? null)
+            && ($host = \Systopic\Cms\Pages\FieldVersion::editorModified($this, $page))) {
+            \client::callFunction('pageEditorOwnSave', [$this->page->id, $this->page->language, $host]);
+        }
         return true;
 	}
 

@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace Systopic\Cms\Pages;
 
 use Systopic\Cms\Tables\Pages\Operator;
+use Systopic\Cms\Tables\Pages\Languages;
 use Systopic\Db\Scope;
+use Systopic\Signage\Gui\PageLinks;
 use Systopic\System\Auth\Session;
 use Systopic\System\Sys\LocalTime;
 
@@ -33,6 +35,29 @@ final class FieldVersion
             'at' => $at?->getTimestamp() ?? 0,
             'label' => $at ? LocalTime::format($at, LocalTime::DATETIME_SECONDS) . ($name === '' ? '' : ' · ' . $name) : '',
         ];
+    }
+
+    /** In a Signage assignment the editor also shows saves to embedded pages.
+     * Keep the selected translation's DOM key and its actual DB record intact. */
+    public static function editorModified(object $panel, ?object $saved = null): ?array
+    {
+        $page = $panel->page ?? null;
+        if (!$page?->row) return null;
+        $own = $saved ? null : self::modified($page->row);
+        if (!method_exists(PageLinks::class, 'latestEdit') || $page->language !== Languages::default()) return $own;
+
+        $latest = PageLinks::latestEdit($panel->scope, $page->id);
+        if (!$latest || $latest === $page->id) return $own;
+        if ($saved && ($saved->id !== $latest || $saved->language !== $page->language)) return null;
+        // A commit invalidates the page tree. Use the same branch on save and
+        // reload, and resolve the source through the editor's read permissions.
+        $source = $saved ?? $panel->pageFor($latest);
+        if (!$source?->row) return $own;
+        $modified = self::modified($source->row);
+        if (!$modified['at'] || $modified['at'] <= ($own['at'] ?? 0)) return $own;
+        $modified['id'] = (int) $page->row->id;
+        $modified['label'] .= ' · Subpage';
+        return $modified;
     }
 
     public static function attributes(object $page, string $field): string

@@ -6,7 +6,7 @@
  */
 $page = $this->pages()->page;
 $row = $page->row;
-$modified = \Systopic\Cms\Pages\FieldVersion::modified($row);
+$modified = \Systopic\Cms\Pages\FieldVersion::editorModified($this->pages());
 $e = static fn($v): string => htmlspecialchars((string) ($v instanceof \Systopic\Db\Type\Text ? $v->value : $v), ENT_QUOTES);
 $stamp = static fn(?DateTimeImmutable $d): string => \Systopic\System\Sys\LocalTime::format($d, \Systopic\System\Sys\LocalTime::DATETIME_SECONDS);
 ?>

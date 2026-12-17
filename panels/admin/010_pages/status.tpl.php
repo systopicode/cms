@@ -10,7 +10,7 @@ if ($row === null) {
 	return;
 }
 $publishing = \Systopic\Cms\Pages\PublishingState::of(true, (bool) $page->node->isTrashed, (bool) $row->isPublished, $row->startPublishing, $row->endPublishing);
-$modified = \Systopic\Cms\Pages\FieldVersion::modified($row);
+$modified = \Systopic\Cms\Pages\FieldVersion::editorModified($this);
 ?>
 <div class="cmsStatusInfo">
 	<span class="modified" data-page-modified="<?= $modified['id'] ?>" data-modified-at="<?= $modified['at'] ?>"<?= $modified['label'] === '' ? ' hidden' : '' ?>>Modified <span><?= htmlspecialchars($modified['label'], ENT_QUOTES, 'UTF-8') ?></span></span>
