@@ -92,8 +92,8 @@ final class EmbedConsent
         $perView = ($opts['scope'] ?? '') === 'view';
         if ($perView) {
             $name = External::label($provider);
-            $copy['hint'] = 'Loading this player connects your browser to ' . $name . '. The provider receives your IP address and technical request data. This choice applies only to this view.';
-            $copy['activate'] = 'Load ' . $name . ' player';
+            $copy['hint'] = 'Loading this PLAYER connects your browser to ' . $name . '. The provider receives your IP address and technical request data. This choice applies only to this view.';
+            $copy['activate'] = 'Load ' . $name . ' PLAYER';
         }
         $poster = trim((string) ($opts['poster'] ?? ''));
         if ($poster === '' && method_exists($media, 'setFormat')) {

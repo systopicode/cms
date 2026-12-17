@@ -16,7 +16,7 @@ $publishing = \Systopic\Cms\Pages\PublishingState::of($row !== null, (bool) $pag
     <strong><?= $e($publishing['label']) ?></strong>
     <p><?= $e($publishing['reason']) ?></p>
     <?php if ($publishing['public'] && !$row->isNaviElement): ?><p>Not listed in navigation. Direct links can still open this page.</p><?php endif; ?>
-    <small>Server time: <?= $e(date(\Systopic\System\Sys\LocalTime::DATETIME)) ?> · <?= $e(date_default_timezone_get()) ?></small>
+    <small>SERVER time: <?= $e(date(\Systopic\System\Sys\LocalTime::DATETIME)) ?> · <?= $e(date_default_timezone_get()) ?></small>
 </div>
 <ul class="releaseFields">
     <li><a target="_blank" rel="noopener" class="sideAction previewAction" href="<?= http::$siteRoot ?>?id=<?= $page->id ?>&amp;lang=<?= $page->language ?>&amp;preview<?= $page->node->isTrashed ? '&amp;showtrashed' : '' ?>"><i class="cmsIcon cmsIcon-user-hat-tie-magnifying-glass"></i>Preview</a></li>

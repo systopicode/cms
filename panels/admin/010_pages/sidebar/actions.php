@@ -74,7 +74,7 @@ switch ($this->action) {
         $public = \Systopic\Cms\Pages\PublishingState::of(true, (bool) $page->node->isTrashed,
             (bool) $row->isPublished, $row->startPublishing, $row->endPublishing);
         if (!$linked || !$public['public']) {
-            \message::error('Check the page release and player assignment before publishing.');
+            \message::error('Check the page release and PLAYER assignment before publishing.');
         } else {
             \Systopic\Signage\Gui\Publication::run($pages->scope, $linked[0]->server, true);
         }
