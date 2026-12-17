@@ -145,6 +145,7 @@ switch ($this->action) {
 		if ($row === null) {
 			break;
 		}
+        if (!\Systopic\Cms\Pages\PublicationApproval::check($row, (int)$page->id, 'template_name', (string)http::dataset('template_name'))) break;
 		$row->templateName = (string) http::dataset('template_name');
 		PageOperator::touch($row, $pages->userId());
 		$save([$row]);

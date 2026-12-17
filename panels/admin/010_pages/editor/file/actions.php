@@ -56,6 +56,17 @@ if ($row !== NULL && PageAccess::refuses($row->node)) {
 	return;
 }
 
+if ($row !== null && in_array($this->action, ['deleteMedia','updateMediaUrl','updateMediaType'], true)
+    && \Systopic\System\Auth\Approval::required()) {
+    $change = match ($this->action) {
+        'updateMediaUrl' => (string) http::values('url'),
+        'updateMediaType' => (string) http::values('type'),
+        default => null,
+    };
+    if (!\Systopic\System\Auth\Approval::change('media.change',
+        ['change'=>$this->action, 'media'=>(int)$row->id], [$row->filename, $row->type, $change])) return;
+}
+
 /** Stamp and save the medium. */
 $save = static function () use ($pages, $row): void {
 	MediaOperator::touch($row, $pages->userId());

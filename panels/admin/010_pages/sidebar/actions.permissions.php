@@ -34,7 +34,14 @@ switch ($this->action) {
 		if ($node === null) {
 			break;
 		}
-		$rows = filter_var(http::values('acl_inherit'), FILTER_VALIDATE_BOOLEAN)
+        $inherit = filter_var(http::values('acl_inherit'), FILTER_VALIDATE_BOOLEAN);
+        if (!\Systopic\System\Auth\Approval::confirmed('access.content', [
+            'node'=>(int)$node->id, 'inherit'=>$inherit, 'parent'=>(int)$node->relationId('parentNode')
+        ])) {
+            $this->updateView($permissionView);
+            return;
+        }
+		$rows = $inherit
 			? NodeOperator::inheritingAcl($node)
 			// the groups it had from its parent become its own, nothing changes yet
 			: NodeOperator::withAcl($node, $node->acl);
@@ -55,6 +62,13 @@ switch ($this->action) {
 		$groupIds = in_array($groupId, $groupIds, true)
 			? array_values(array_diff($groupIds, [$groupId]))
 			: [...$groupIds, $groupId];
+        sort($groupIds, SORT_NUMERIC);
+        if (!\Systopic\System\Auth\Approval::confirmed('access.content', [
+            'node'=>(int)$node->id, 'group'=>$groupId, 'allow'=>in_array($groupId,$groupIds,true), 'groups'=>$groupIds
+        ])) {
+            $this->updateView($permissionView);
+            return;
+        }
 		[$acl, $rows] = AclOperator::forGroups($scope, $groupIds);
 		$scope->save(...$rows, ...NodeOperator::withAcl($node, $acl));
 		$this->updateView($permissionView);

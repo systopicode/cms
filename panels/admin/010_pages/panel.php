@@ -378,6 +378,10 @@ class Panel extends CmsPanel {
                 \Systopic\Cms\Pages\RelationRules::placement($target, (int) $page->node->relationId('parentNode'), $this->relationNode(...));
             }
         } elseif ($kind === 'alias') throw new \DomainException('An alias needs an original page.');
+        if (!\Systopic\System\Auth\Approval::confirmed('pages.redirect',
+            ['type'=>$kind, 'page'=>$source, 'destination'=>$target])) {
+            throw new \DomainException('The page relation has not changed.');
+        }
         if ($kind === 'alias') $page->node->originalNode = Node::withId($target);
         else $page->node->redirectNode = $target > 1 ? Node::withId($target) : null;
         $this->uow()->persist($page->node)->commit();
@@ -725,6 +729,8 @@ class Panel extends CmsPanel {
 			\message::error($e->getMessage());
 			return FALSE;
 		}
+        if (\Systopic\System\Auth\Approval::required()
+            && !\Systopic\Cms\Pages\PublicationApproval::check($page->row, $nodeId, $field, $value)) return false;
         $expected = (string) \http::dataset('field_version', \http::post('field_version', ''));
         try {
             $this->uow()->persist($page->row)->commit(function ($connection) use ($page, $field, $value, $expected): void {
@@ -778,12 +784,23 @@ class Panel extends CmsPanel {
             . ($publish ? 'Publishing dates still apply.' : 'Visitors will no longer be able to open these pages normally.');
     }
 
-	function publishBranch(int $nodeId, bool $published): array {
+	function publishBranch(int $nodeId, bool $published): ?array {
 		$branch = Branch::of($this->scope, $this->params, $nodeId);
 		$nodes = [];
 		foreach ($branch->nodes as $node) {
 			$nodes[$node->id] = $node;
 		}
+        if (\Systopic\System\Auth\Approval::required()) {
+            $selection = [];
+            foreach ($branch->rows as $id => $row) {
+                if ((bool)$row->isPublished !== $published && PageAccess::mayWrite($nodes[$id] ?? null)) {
+                    $selection[$id] = \Systopic\Cms\Pages\PublicationApproval::revision($row);
+                }
+            }
+            if ($selection && !\Systopic\System\Auth\Approval::change(
+                $published ? 'pages.publishAll' : 'pages.unPublishAll',
+                ['branch'=>$nodeId, 'language'=>$this->params->lang, 'pages'=>count($selection)], $selection)) return null;
+        }
 		$uow = $this->uow();
 		$count = 0;
 		$skipped = 0;

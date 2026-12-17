@@ -169,6 +169,7 @@ switch ($this->action) {
         if ($name === '') {
             break;
         }
+        if (!\Systopic\System\Auth\Approval::confirmed('pages.site',['change'=>'createSite','site'=>$name])) break;
         try {
             $site = \Systopic\Cms\Pages\Sites\SiteRegistry::create($this->scope, $name);
             $nodeId = $site->relationId('node');
@@ -184,6 +185,8 @@ switch ($this->action) {
     case 'updateSiteMeta':
         // no redraw on success: the field keeps its content and its cursor
         if ($this->actionSite) {
+            if (!\Systopic\System\Auth\Approval::change('pages.site',
+                ['change'=>$this->action, 'site'=>$this->actionSite->name], (string)http::values('meta'))) break;
             try {
                 \Systopic\Cms\Pages\Sites\SiteRegistry::saveMeta($this->scope, $this->actionSite, (string) http::values('meta'));
             } catch (\RuntimeException $e) {
@@ -196,6 +199,8 @@ switch ($this->action) {
     case 'updateSiteAliases':
         // redrawn: the list comes back normalised (lower case, no www., no doubles)
         if ($this->actionSite) {
+            if (!\Systopic\System\Auth\Approval::change('pages.site',
+                ['change'=>$this->action, 'site'=>$this->actionSite->name], (string)http::values('aliases'))) break;
             try {
                 \Systopic\Cms\Pages\Sites\SiteRegistry::saveAliases($this->scope, $this->actionSite, (string) http::values('aliases'));
             } catch (\RuntimeException $e) {
@@ -208,6 +213,8 @@ switch ($this->action) {
     case 'renameSite':
         // the row, the folder sites/<name>/ and this machine's directory links
         if ($this->actionSite) {
+            if (!\Systopic\System\Auth\Approval::change('pages.site',
+                ['change'=>$this->action, 'site'=>$this->actionSite->name], (string)http::values('siteName'))) break;
             try {
                 $isDefault = $this->actionSite->isDefault;
                 $nodeId = $this->actionSite->relationId('node');
@@ -227,6 +234,8 @@ switch ($this->action) {
     case 'createSiteFolder':
         // a site restored from a backup has its row but not sites/<name>/
         if ($this->actionSite) {
+            if (!\Systopic\System\Auth\Approval::change('pages.site',
+                ['change'=>$this->action, 'site'=>$this->actionSite->name], null)) break;
             try {
                 $name = $this->actionSite->name;
                 $created = \Systopic\Cms\Pages\Sites\SiteRegistry::createFolders($name);
@@ -243,6 +252,8 @@ switch ($this->action) {
     case 'createSiteLink':
         // a site that came over by sync or a backup: the link of this machine, and its folder when that is missing too
         if ($this->actionSite) {
+            if (!\Systopic\System\Auth\Approval::change('pages.site',
+                ['change'=>$this->action, 'site'=>$this->actionSite->name], null)) break;
             try {
                 $name = $this->actionSite->name;
                 if (\Systopic\Cms\Pages\Sites\SiteRegistry::createFolders($name)) {
@@ -397,6 +408,7 @@ switch ($this->action) {
         $label = strip_tags((string) http::put('html'));
         $label = html_entity_decode($label, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $label = html_entity_decode($label, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (!\Systopic\Cms\Pages\PublicationApproval::check($page->row, (int)$page->id, 'label', $label)) break;
         PageOperator::assign($page->row, 'label', $label);
         $savePage($page->row);
         client::callFunction('pageEditorOwnSave', [$page->id, (string) $page->language]);
@@ -503,7 +515,7 @@ switch ($this->action) {
         if ($page?->row === null || PageAccess::refusesEdit($page)) {
             break;
         }
-        if (!\Systopic\System\Auth\Approval::confirmed('pages.'.$this->action,['node'=>(int)$page->id,'page'=>(int)$page->row->id])) break;
+        if (!\Systopic\Cms\Pages\PublicationApproval::check($page->row, (int)$page->id, 'is_published', $this->action === 'publish')) break;
         $page->row->isPublished = $this->action === 'publish';
         $savePage($page->row);
         $this->updateView('tree');
@@ -513,8 +525,9 @@ switch ($this->action) {
     case 'publishAll':
     case 'unPublishAll':
         $nodeId = (int) http::get('id', http::dataset('node_id', $this->state->id));
-        if (!\Systopic\System\Auth\Approval::confirmed('pages.'.$this->action,['branch'=>$nodeId])) break;
-        [$count, $skipped] = $this->publishBranch($nodeId, $this->action === 'publishAll');
+        $result = $this->publishBranch($nodeId, $this->action === 'publishAll');
+        if ($result === null) break;
+        [$count, $skipped] = $result;
         message::confirm("$count page(s) " . ($this->action === 'publishAll' ? 'published' : 'unpublished'));
         if ($skipped > 0) {
             message::error("$skipped page(s) left as they are: you may not change them (their content groups).");
