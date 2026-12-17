@@ -169,12 +169,20 @@ function clearPageRelationSearch(source) {
 function pageVersionFields(node, lang, field) {
     return [...document.querySelectorAll('[data-field]')].filter(el => el.dataset.field === field && String(el.dataset.node_id) === String(node) && String(el.dataset.language_iso || '') === String(lang || ''));
 }
-function pageEditorOwnSave(node, lang) {
+function pageEditorOwnSave(node, lang, modified) {
     (window.cmsOwnPageSaves ||= new Set()).add(String(node) + ':' + String(lang || ''));
+    if (!modified) return;
+    // A delayed response must not overwrite another page, translation or newer save.
+    document.querySelectorAll('[data-page-modified="' + Number(modified.id) + '"]').forEach(el => {
+        if (Number(el.dataset.modifiedAt) > modified.at) return;
+        el.dataset.modifiedAt = modified.at;
+        el.querySelector('span').textContent = modified.label;
+        el.hidden = !modified.label;
+    });
 }
 
-function pageEditorVersion(node, lang, field, version, saved = false) {
-    if (saved) (window.cmsOwnPageSaves ||= new Set()).add(String(node) + ':' + String(lang || ''));
+function pageEditorVersion(node, lang, field, version, saved = false, modified = null) {
+    if (saved) pageEditorOwnSave(node, lang, modified);
     pageVersionFields(node, lang, field).forEach(el => { el.dataset.field_version = version; const hidden = el.closest('form')?.querySelector('[name=field_version]'); if (hidden) hidden.value = version; });
 }
 function pageEditConflict(node, lang, field, version, metadata = {}) {

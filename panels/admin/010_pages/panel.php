@@ -732,8 +732,9 @@ class Panel extends CmsPanel {
         if (\Systopic\System\Auth\Approval::required()
             && !\Systopic\Cms\Pages\PublicationApproval::check($page->row, $nodeId, $field, $value)) return false;
         $expected = (string) \http::dataset('field_version', \http::post('field_version', ''));
+        $changed = false;
         try {
-            $this->uow()->persist($page->row)->commit(function ($connection) use ($page, $field, $value, $expected): void {
+            $this->uow()->persist($page->row)->commit(function ($connection) use ($page, $field, $value, $expected, &$changed): void {
                 // Compare and write under one row lock; live updates are
                 // published by the UoW only after the transaction commits.
                 $current = $connection->value('SELECT `page_' . $field . '` FROM cms_pages WHERE page_id = ? FOR UPDATE', [$page->row->id]);
@@ -746,6 +747,7 @@ class Panel extends CmsPanel {
                 }
                 PageOperator::assign($page->row, $field, $value);
                 PageOperator::touch($page->row, $this->userId());
+                $changed = true;
             });
         } catch (\Systopic\Cms\Pages\EditConflict $conflict) {
             \client::callFunction('pageEditConflict', [$nodeId, $lang ?? $page->language, $field, $conflict->getMessage(), \Systopic\Cms\Pages\FieldVersion::latestMetadata($this->scope->connection, (int) $page->row->id)]);
@@ -757,7 +759,10 @@ class Panel extends CmsPanel {
         if ($saved instanceof \DateTimeInterface) $saved = $saved->format('Y-m-d H:i:s');
         elseif (is_bool($saved)) $saved = $saved ? '1' : '0';
         else $saved = (string) $value;
-        \client::callFunction('pageEditorVersion', [$nodeId, $lang ?? $page->language, $field, hash('sha256', (string) $saved), true]);
+        \client::callFunction('pageEditorVersion', [
+            $nodeId, $lang ?? $page->language, $field, hash('sha256', (string) $saved), $changed,
+            $changed ? \Systopic\Cms\Pages\FieldVersion::modified($page->row) : null,
+        ]);
         return true;
 	}
 

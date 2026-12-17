@@ -6,6 +6,7 @@
  */
 $page = $this->pages()->page;
 $row = $page->row;
+$modified = \Systopic\Cms\Pages\FieldVersion::modified($row);
 $e = static fn($v): string => htmlspecialchars((string) ($v instanceof \Systopic\Db\Type\Text ? $v->value : $v), ENT_QUOTES);
 $stamp = static fn(?DateTimeImmutable $d): string => \Systopic\System\Sys\LocalTime::format($d, \Systopic\System\Sys\LocalTime::DATETIME_SECONDS);
 ?>
@@ -20,7 +21,7 @@ $stamp = static fn(?DateTimeImmutable $d): string => \Systopic\System\Sys\LocalT
 			</div>
 			<div>
 				<dt>Modified</dt>
-				<dd><?= $stamp($row->modifiedDate) ?><?php if ($row->modifiedUser?->fullname) { ?> · <?= $e($row->modifiedUser->fullname) ?><?php } ?></dd>
+				<dd data-page-modified="<?= $modified['id'] ?>" data-modified-at="<?= $modified['at'] ?>"><span><?= $e($modified['label']) ?></span></dd>
 			</div>
 		</dl>
 	</li>

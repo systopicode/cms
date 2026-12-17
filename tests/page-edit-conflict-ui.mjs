@@ -27,5 +27,14 @@ try {
  assert.deepEqual((await page.evaluate(()=>saves)).at(-1),['select','changed-robots'],'sidebar overwrite uses its change event');
  await page.evaluate(()=>pageEditConflict(42,'de','text01','late'));
  assert.equal(await page.locator('#pageEditConflict').count(),0,'late response for a previous page does not open a dialog here');
+ await page.evaluate(()=>{
+  document.body.insertAdjacentHTML('beforeend','<footer data-page-modified="7" data-modified-at="10" hidden>Modified <span></span></footer><aside data-page-modified="7"><span></span></aside><div data-page-modified="8"><span>Other translation</span></div>');
+  document.querySelector('.editor').focus();
+  pageEditorVersion(9,'en','text01','v3',true,{id:7,at:12,label:'12:00:02 · <Editor>'});
+  pageEditorOwnSave(9,'en',{id:7,at:11,label:'Late response'});
+ });
+ assert.deepEqual(await page.locator('[data-page-modified] span').allTextContents(),['12:00:02 · <Editor>','12:00:02 · <Editor>','Other translation']);
+ assert.ok(await page.locator('footer').isVisible());
+ assert.ok(await page.locator('.editor').evaluate(el=>document.activeElement===el));
  console.log('ok: conflict preserves text, explicit overwrite uses exact version, close keeps protection');
 } finally {await browser.close();}

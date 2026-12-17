@@ -25,12 +25,17 @@ $page = $pages->page;
 $row = $page?->row;
 
 /** Save rows through the page panel's unit of work. */
-$save = static function (array $rows) use ($pages): void {
+$save = static function (array $rows) use ($pages, $page, $row): void {
+    $changed = $row && in_array($row, $rows, true) && $row->changes() !== [];
+    if ($changed) PageOperator::touch($row, $pages->userId());
 	$uow = $pages->uow();
 	foreach ($rows as $r) {
 		$uow->persist($r);
 	}
 	$uow->commit();
+    if ($changed) {
+        client::callFunction('pageEditorOwnSave', [$page->id, (string) $page->language, \Systopic\Cms\Pages\FieldVersion::modified($row)]);
+    }
 };
 
 $writes = ['updateParam', 'updateTemplate', 'updateShareImage', 'resetShareImage', 'updateSelect', 'updateValue'];
@@ -147,7 +152,6 @@ switch ($this->action) {
 		}
         if (!\Systopic\Cms\Pages\PublicationApproval::check($row, (int)$page->id, 'template_name', (string)http::dataset('template_name'))) break;
 		$row->templateName = (string) http::dataset('template_name');
-		PageOperator::touch($row, $pages->userId());
 		$save([$row]);
 		$this->updateView('main');
 		$this->parent->updateView('main');

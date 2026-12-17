@@ -50,9 +50,11 @@ $nodeIdOf = static function (): ?int {
 };
 
 /** Save a page row with a modified stamp. */
-$savePage = function (PageRow $row): void {
+$savePage = function (PageRow $row): bool {
+    if ($row->changes() === []) return false;
     PageOperator::touch($row, $this->userId());
     $this->uow()->persist($row)->commit();
+    return true;
 };
 
 // A site is its node; a new one goes onto the topmost level.
@@ -410,8 +412,9 @@ switch ($this->action) {
         $label = html_entity_decode($label, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         if (!\Systopic\Cms\Pages\PublicationApproval::check($page->row, (int)$page->id, 'label', $label)) break;
         PageOperator::assign($page->row, 'label', $label);
-        $savePage($page->row);
-        client::callFunction('pageEditorOwnSave', [$page->id, (string) $page->language]);
+        if ($savePage($page->row)) {
+            client::callFunction('pageEditorOwnSave', [$page->id, (string) $page->language, \Systopic\Cms\Pages\FieldVersion::modified($page->row)]);
+        }
         $entry = $this->tree->getNode($page->id);
         if ($entry !== null) {
             $entry->edit = false;
@@ -518,6 +521,7 @@ switch ($this->action) {
         if (!\Systopic\Cms\Pages\PublicationApproval::check($page->row, (int)$page->id, 'is_published', $this->action === 'publish')) break;
         $page->row->isPublished = $this->action === 'publish';
         $savePage($page->row);
+        $this->updateView('status');
         $this->updateView('tree');
         $this->child('sidebar')?->updateView('main');
         break;
@@ -532,6 +536,7 @@ switch ($this->action) {
         if ($skipped > 0) {
             message::error("$skipped page(s) left as they are: you may not change them (their content groups).");
         }
+        $this->updateView('status');
         $this->updateView('controls');
         $this->child('sidebar')?->updateView('main');
         $this->updateView('tree');   // the commit dropped the old tree; this draws a fresh one
