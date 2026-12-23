@@ -1,0 +1,14 @@
+{
+  "label": "Stack",
+  "kind": "layout",
+  "icon": "table-rows",
+  "props": {
+    "gap": { "kind": "choice", "label": "Gap", "options": { "none": "None", "s": "Small", "m": "Medium", "l": "Large" } },
+    "variant": { "kind": "text", "label": "Variant", "description": "A class of the project's stylesheet." }
+  },
+  "place": {
+    "width": { "kind": "text", "label": "Width", "description": "A share of the stack, e.g. 8/9." },
+    "grow": { "kind": "switch", "label": "Fill the rest", "description": "Takes the height the others leave." },
+    "spaceTop": { "kind": "choice", "label": "Space above", "options": { "s": "Small", "m": "Medium", "l": "Large" } }
+  }
+}

@@ -24,10 +24,10 @@ class Panel extends CmsPanel {
 	public bool $bequests = true;
 
 	/** The tabs: group => label. Their sections are the folders below each. */
-	public const GROUPS = ['content' => 'Content', 'seo' => 'SEO & AI', 'publishing' => 'Publishing'];
+	public const GROUPS = ['content' => 'Content', 'layout' => 'Layout', 'seo' => 'SEO & AI', 'publishing' => 'Publishing'];
 
 	/** Section labels that are not just the name. */
-	public const LABELS = ['urls' => 'URLs', 'publishing' => 'Page release', 'signage' => 'Signage', 'relations' => 'Aliases & Redirects', 'search' => 'Search and AI'];
+	public const LABELS = ['urls' => 'URLs', 'publishing' => 'Page release', 'signage' => 'Signage', 'relations' => 'Aliases & Redirects', 'search' => 'Search and AI', 'structure' => 'Structure', 'element' => 'Element'];
 
 	/** The sidebar itself - from a group or a section, too. */
 	public function sidebar(): self {
@@ -75,6 +75,35 @@ class Panel extends CmsPanel {
 	/** The page templates this page can get: the shared ones and its site's own. */
 	public object $pageTemplates {
 		get => \template::forSite($this->pageSite?->name);
+	}
+
+	// ------------------------------------------------------------ the Layout tab
+
+	/**
+	 * The sections, layouts and blocks of the page in the editor, in its
+	 * language (cms/docs/content-structure.concept.md).
+	 */
+	public function blockTree(): ?\Systopic\Cms\Queries\BlockTree\BlockTree {
+		$page = $this->pages()->page;
+		if ($page === null || $page->row === null) {
+			return null;
+		}
+		return \Systopic\Cms\Queries\BlockTree\BlockTree::of($this->scope, (int) $page->id, (string) $page->language);
+	}
+
+	/** The entry chosen in the outline — null when none is, or it is gone. */
+	public function selectedBlock(): ?\Systopic\Cms\Blocks\BlockItem {
+		$id = (int) ($this->sidebar()->state->layoutSelected ?? 0);
+		return $id > 0 ? $this->blockTree()?->item($id) : null;
+	}
+
+	/**
+	 * May the user add, move and remove layouts and change placements?
+	 * The right `layout` of the pages panel (panel.config.json, cmsAdmin).
+	 * Editors fill in texts, order entries and add sections and blocks.
+	 */
+	public function mayArrange(): bool {
+		return \Systopic\System\Controlmap\Access::right($this->pages(), 'layout');
 	}
 
     public function incomingRelations(): array {
@@ -188,7 +217,8 @@ class Panel extends CmsPanel {
 
 	function getDefaultState() {
 		if ($this->isSection) {
-			return (object) ['open' => false];   // the fold, closed until opened
+			// the fold, closed until opened; the two of the Layout tab are its whole content
+			return (object) ['open' => $this->parent?->name === 'layout'];
 		}
 		if ($this->isGroup) {
 			return (object) [];
@@ -198,6 +228,7 @@ class Panel extends CmsPanel {
 				'sidebarGroup' => null,
 				'sidebarWidth' => 280,
 				'sidebarCollapsed' => false,
+				'layoutSelected' => null,
 		];
 	}
 

@@ -1,0 +1,17 @@
+{
+  "label": "Grid",
+  "kind": "layout",
+  "icon": "grid-2",
+  "props": {
+    "columns": { "kind": "number", "label": "Columns", "min": 1, "max": 24, "description": "Empty: the project's grid (config packages.cms.layout.columns)." },
+    "gap": { "kind": "choice", "label": "Gap", "options": { "none": "None", "s": "Small", "m": "Medium", "l": "Large" } },
+    "variant": { "kind": "text", "label": "Variant", "description": "A class of the project's stylesheet." }
+  },
+  "place": {
+    "span": { "kind": "number", "label": "Columns wide", "min": 1, "max": 24 },
+    "start": { "kind": "number", "label": "Starts in column", "min": 1, "max": 24 },
+    "rowSpan": { "kind": "number", "label": "Rows high", "min": 1, "max": 24 },
+    "align": { "kind": "choice", "label": "Align", "options": { "start": "Top", "center": "Middle", "end": "Bottom", "stretch": "Stretch" } },
+    "spaceTop": { "kind": "choice", "label": "Space above", "options": { "s": "Small", "m": "Medium", "l": "Large" } }
+  }
+}

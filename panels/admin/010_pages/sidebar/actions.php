@@ -44,6 +44,10 @@ if ((in_array($this->action, $writes, true) || str_starts_with((string) $this->a
 	$this->updateView('main');   // the field shows what is stored again
 	return;
 }
+if (str_starts_with((string) $this->action, 'layout')) {
+	include __DIR__ . '/actions.layout.php';   // the Layout tab: sections, layouts, blocks
+	return;
+}
 if (in_array($this->action, ['showRelations', 'searchRelations', 'chooseRelation', 'removeRedirect', 'removeIncomingRedirect'], true)) {
     include __DIR__ . '/actions.relations.php';
     if ($this->action === 'searchRelations') {

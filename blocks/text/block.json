@@ -1,0 +1,11 @@
+{
+  "label": "Text",
+  "kind": "block",
+  "icon": "paragraph",
+  "fields": {
+    "body": { "kind": "html", "label": "Text" }
+  },
+  "props": {
+    "variant": { "kind": "text", "label": "Variant", "description": "A class of the project's stylesheet." }
+  }
+}

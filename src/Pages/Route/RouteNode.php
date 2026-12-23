@@ -369,6 +369,33 @@ class RouteNode implements ClientExportable, RenderNode
         return $html;
     }
 
+    /**
+     * The sections, layouts and blocks of the page (sidebar tab Layout),
+     * rendered in place. Concept: cms/docs/content-structure.concept.md.
+     */
+    public function content(): void
+    {
+        \Systopic\Cms\Blocks\Renderer::page($this);
+    }
+
+    /**
+     * The sections of the page, depth first — for a chapter menu:
+     * `$section->title`, `$section->name` (the anchor).
+     *
+     * @return list<\Systopic\Cms\Blocks\BlockItem>
+     */
+    public function sections(): array
+    {
+        if ($this->page === null) {
+            return [];
+        }
+        $editing = \Systopic\Cms\Pages\Fields\FieldOutput::editing();
+        return array_values(array_filter(
+            \Systopic\Cms\Blocks\Renderer::tree($this)->sections(),
+            static fn(\Systopic\Cms\Blocks\BlockItem $section): bool => $editing || !$section->isHidden,
+        ));
+    }
+
     /** The request language — what every page of the route is read in. */
     public string $lang {
         get => self::$tree?->getLanguage() ?? \Systopic\Cms\Tables\Pages\Languages::default();

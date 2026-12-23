@@ -118,6 +118,20 @@
 				}
 			}
 		},
+		"layout": {
+			"title": "Layout",
+			"description": "The sections, layouts and blocks of the pages (Pages, sidebar tab Layout).",
+			"type": "object",
+			"x-project": true,
+			"properties": {
+				"columns": {
+					"title": "Grid columns",
+					"description": "Columns of a grid that does not set its own number.",
+					"type": "integer",
+					"default": 12
+				}
+			}
+		},
 		"languages": {
 			"title": "Languages",
 			"description": "The languages of the website. A new one is added on every installation; where the database has no content in it yet, its pages are empty.",

@@ -1,0 +1,15 @@
+{
+  "label": "Section",
+  "kind": "section",
+  "icon": "hashtag",
+  "fields": {
+    "label": { "kind": "text", "label": "Label", "description": "In the page tree and in a chapter menu." }
+  },
+  "props": {
+    "variant": { "kind": "text", "label": "Variant", "description": "A class of the project's stylesheet." }
+  },
+  "place": {
+    "spaceTop": { "kind": "choice", "label": "Space above", "options": { "s": "Small", "m": "Medium", "l": "Large" } }
+  },
+  "parents": ["page", "section"]
+}

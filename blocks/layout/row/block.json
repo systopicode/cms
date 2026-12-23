@@ -1,0 +1,16 @@
+{
+  "label": "Row",
+  "kind": "layout",
+  "icon": "table-columns",
+  "props": {
+    "gap": { "kind": "choice", "label": "Gap", "options": { "none": "None", "s": "Small", "m": "Medium", "l": "Large" } },
+    "justify": { "kind": "choice", "label": "Distribute", "options": { "start": "Start", "center": "Center", "end": "End", "between": "Space between" } },
+    "align": { "kind": "choice", "label": "Align", "options": { "start": "Top", "center": "Middle", "end": "Bottom", "stretch": "Stretch" } },
+    "wrap": { "kind": "switch", "label": "Wrap" },
+    "variant": { "kind": "text", "label": "Variant", "description": "A class of the project's stylesheet." }
+  },
+  "place": {
+    "grow": { "kind": "switch", "label": "Fill the rest" },
+    "align": { "kind": "choice", "label": "Align", "options": { "start": "Top", "center": "Middle", "end": "Bottom", "stretch": "Stretch" } }
+  }
+}

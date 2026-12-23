@@ -1,6 +1,7 @@
 {
 	"build": ["cmsAdmin", "cmsEditor", "cmsPageEditor"],
 	"rights": {
-		"move": ["cmsAdmin", "cmsEditor"]
+		"move": ["cmsAdmin", "cmsEditor"],
+		"layout": ["cmsAdmin"]
 	}
 }

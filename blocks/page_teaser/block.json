@@ -1,0 +1,10 @@
+{
+  "label": "Page teaser",
+  "kind": "block",
+  "icon": "file-lines",
+  "props": {
+    "page": { "kind": "page", "label": "Page", "description": "Shown in its view below, linking to its own address." },
+    "view": { "kind": "text", "label": "View", "default": "teaser", "description": "The view of the page's template: teaser.tpl.php." },
+    "variant": { "kind": "text", "label": "Variant", "description": "A class of the project's stylesheet." }
+  }
+}

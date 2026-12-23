@@ -793,3 +793,20 @@ aside.cms .sidebarItem > .publishingSummary { padding: 0; }
 .pageScreens .pageScreenPlayer { margin: .75rem 0; line-height: 1.5; }
 .pageScreens .pageScreenNotice { color: var(--cmsMuted); margin: .75rem 0 .5rem; }
 .pageScreens .sideAction { white-space: normal; height: auto; min-height: 2.4rem; line-height: 1.3; }
+
+/* Layout tab: the outline of sections, layouts and blocks (sidebar/015_layout).
+   The smallest styling on existing patterns (quietAction, templateSettingField);
+   look and feel to be decided with the GUI lead. */
+aside.cms ul.cmsLayoutOutline { margin: 0; padding: 0; list-style: none; }
+aside.cms ul.cmsLayoutOutline ul.cmsLayoutOutline { padding-left: .9rem; border-left: 1px solid var(--cmsLine); margin-left: .55rem; }
+aside.cms .cmsLayoutItem > .cmsLayoutSelect { margin: 0; text-align: left; }
+aside.cms .cmsLayoutItem > .cmsLayoutSelect > i { flex: none; width: 1rem; color: var(--cmsMuted); text-align: center; }
+aside.cms .cmsLayoutTitle { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+aside.cms .cmsLayoutTitle small { color: var(--cmsMuted); font-weight: 400; font-size: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+aside.cms .cmsLayoutItem.selected > .cmsLayoutSelect { background: var(--cmsHover); box-shadow: inset 3px 0 0 var(--cmsAccent, currentColor); }
+aside.cms .cmsLayoutItem.hidden > .cmsLayoutSelect { opacity: .55; }
+aside.cms .cmsLayoutActions { display: flex; flex-wrap: wrap; gap: .15rem; margin: .25rem 0 .75rem; }
+aside.cms .cmsLayoutAdd { margin-top: .75rem; }
+article.cmsContent .cmsBlockEmptyField { color: var(--cmsMuted, #888); font-style: italic; }
+article.cmsContent [data-block-hidden] { opacity: .4; }
+article.cmsContent .cmsBlockMissing { padding: .5rem; border: 1px dashed var(--cmsMuted, #888); color: var(--cmsMuted, #888); }
